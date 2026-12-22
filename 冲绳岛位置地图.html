@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>冲绳岛位置地图</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  #map { width: 100%; height: 100vh; }
+  .card {
+    position: absolute; top: 18px; left: 18px; z-index: 10;
+    background: rgba(255,255,255,.96); border-radius: 12px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.16);
+    padding: 16px 18px; max-width: 330px; line-height: 1.65;
+  }
+  .card h1 { margin: 0 0 8px; font-size: 18px; color: #111827; }
+  .card p  { margin: 5px 0; font-size: 13px; color: #4b5563; }
+  .card .coords { font-size: 12px; color: #6b7280; font-variant-numeric: tabular-nums; }
+  .card .hr { height: 1px; background: #e5e7eb; margin: 10px 0; }
+  .badge { display:inline-block; background:#eef2ff; color:#3730a3; font-size:12px; padding:2px 8px; border-radius:999px; margin-bottom:8px; }
+  .legend { position:absolute; right:18px; bottom:24px; z-index:10; background:rgba(255,255,255,.94); padding:10px 14px; border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,.12); font-size:12px; color:#374151; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+</style>
+<!-- 代理模式：前端零明文 Key，SDK 请求经 WorkBuddy 本地代理转发 -->
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__',
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+</head>
+<body>
+  <div id="map"></div>
+
+  <div class="card">
+    <span class="badge">地理位置</span>
+    <h1>冲绳岛（冲绳本岛）</h1>
+    <p>日本冲绳县的主岛，位于琉球群岛中段，地处东中国海与太平洋之间。</p>
+    <div class="hr"></div>
+    <p><strong>大致方位：</strong>中国台湾东北约 600 公里；日本九州西南约 660 公里；东京西南约 1,550 公里。</p>
+    <p class="coords">中心坐标约：26.4°N, 127.9°E（GCJ-02）</p>
+  </div>
+
+  <div class="legend">
+    <div><span class="dot" style="background:#e64340"></span>冲绳岛（主岛）</div>
+    <div style="margin-top:5px"><span class="dot" style="background:#2563eb"></span>那霸（首府）</div>
+  </div>
+
+  <script>
+    // 冲绳本岛中心与首府那霸（GCJ-02 近似坐标）
+    var islet = new TMap.LatLng(26.42, 127.86);
+    var naha  = new TMap.LatLng(26.21, 127.68);
+
+    var map = new TMap.Map('map', {
+      center: islet,
+      zoom: 8,
+      pitch: 0,
+      rotation: 0
+    });
+
+    function pin(color) {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="34" height="44" viewBox="0 0 34 44">'
+        + '<path d="M17 1C8.2 1 1 8.2 1 17c0 11.5 16 26 16 26s16-14.5 16-26C33 8.2 25.8 1 17 1z" fill="' + color + '" stroke="#fff" stroke-width="2"/>'
+        + '<circle cx="17" cy="17" r="6" fill="#fff"/></svg>';
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    new TMap.MultiMarker({
+      map: map,
+      styles: {
+        main: new TMap.MarkerStyle({ width: 34, height: 44, src: pin('#e64340'), anchor: { x: 17, y: 43 } }),
+        city: new TMap.MarkerStyle({ width: 28, height: 36, src: pin('#2563eb'), anchor: { x: 14, y: 35 } })
+      },
+      geometries: [
+        { id: 'okinawa', styleId: 'main', position: islet },
+        { id: 'naha', styleId: 'city', position: naha }
+      ]
+    });
+
+    new TMap.MultiLabel({
+      map: map,
+      styles: {
+        tag: new TMap.LabelStyle({
+          color: '#111827', size: 14, offset: { x: 0, y: -30 },
+          alignment: 'center', verticalAlignment: 'middle'
+        })
+      },
+      geometries: [
+        { id: 'l1', styleId: 'tag', position: islet, content: '冲绳岛' },
+        { id: 'l2', styleId: 'tag', position: naha,  content: '那霸' }
+      ]
+    });
+  </script>
+</body>
+</html>
