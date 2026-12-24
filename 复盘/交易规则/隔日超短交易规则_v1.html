@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>隔日超短交易规则 v1.0 · 2026-12-18</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#ffffff; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb;
+    --red:#dc2626; --red-bg:#fef2f2; --green:#16a34a; --green-bg:#f0fdf4;
+    --accent:#1e40af; --accent-bg:#eff6ff; --amber:#d97706; --amber-bg:#fffbeb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;padding:22px 16px 44px;}
+  .wrap{max-width:1060px;margin:0 auto;}
+  header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;padding-bottom:14px;border-bottom:2px solid var(--accent);}
+  h1{font-size:23px;color:var(--accent);letter-spacing:.5px;}
+  .meta{font-size:13px;color:var(--sub);margin-top:3px;}
+  .badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12.5px;font-weight:600;background:var(--accent-bg);color:var(--accent);border:1px solid #bfdbfe;}
+  .tldr{margin:16px 0 4px;background:var(--accent-bg);border-left:4px solid var(--accent);padding:13px 16px;border-radius:0 8px 8px 0;font-size:15px;}
+  .tldr b{color:var(--accent);}
+  .sec-title{font-size:16px;font-weight:700;color:var(--accent);margin:26px 0 12px;display:flex;align-items:center;gap:8px;}
+  .sec-title::before{content:"";width:4px;height:16px;background:var(--accent);border-radius:2px;}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#f8fafc;color:var(--sub);font-weight:600;font-size:12.5px;}
+  tr:last-child td{border-bottom:none;}
+  .pill{display:inline-block;padding:1px 8px;border-radius:5px;font-size:11.5px;font-weight:700;white-space:nowrap;}
+  .pill.up{background:var(--red-bg);color:var(--red);}
+  .pill.down{background:var(--green-bg);color:var(--green);}
+  .pill.warn{background:var(--amber-bg);color:var(--amber);}
+  .pill.blue{background:var(--accent-bg);color:var(--accent);}
+
+  ul.clean{list-style:none;margin:0;padding:0;}
+  ul.clean li{position:relative;padding:5px 0 5px 16px;font-size:13.5px;}
+  ul.clean li::before{content:"▸";position:absolute;left:0;color:var(--accent);}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr;}}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.03);}
+  .box h3{font-size:14px;color:var(--accent);margin-bottom:6px;}
+  .box .hint{font-size:12px;color:var(--sub);margin-bottom:8px;}
+  .box.amber{background:var(--amber-bg);border-color:#fcd34d;}
+  .box.amber h3{color:#b45309;}
+
+  .flow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0;}
+  .step{flex:1;min-width:146px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12.5px;box-shadow:0 1px 2px rgba(0,0,0,.03);}
+  .step .t{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:3px;}
+
+  .ex{background:var(--amber-bg);border:1px solid #fcd34d;border-radius:8px;padding:12px 15px;font-size:13px;color:#78350f;margin:12px 0;line-height:1.8;}
+  .ex b{color:#b45309;}
+  .note{font-size:12.5px;color:var(--sub);margin-top:8px;line-height:1.7;}
+  footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--sub);line-height:1.75;}
+  .kbd{display:inline-block;padding:1px 6px;border:1px solid #cbd5e1;border-radius:4px;font-size:11.5px;background:#f8fafc;color:#334155;font-family:Consolas,monospace;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>隔日超短交易规则</h1>
+      <div class="meta">版本 v1.0 · 2026-12-18 制定 · 适用：A股 · T日尾盘买入 → T+1日了结</div>
+    </div>
+    <span class="badge">持股 1 晚 · 吃隔日溢价 · 空仓也是仓位</span>
+  </header>
+
+  <div class="tldr">
+    <b>一句话：</b>只在情绪修复 / 主升期，于 T 日 <b>14:45–14:57</b> 对「当日最强主线的前排核心」做尾盘确认买入，<b>T+1 日按纪律无条件了结</b>；退潮与高位分歧期空仓或轻仓。<b>单票买入约 ¥25,000（总资金 50%）</b>，单笔最大亏损约 ¥1,250（总资金 2.5%）。
+  </div>
+
+  <div class="box amber" style="margin-top:12px">
+    <h3>参数调整备注 · 2026-12-18 老板指定</h3>
+    <ul class="clean" style="margin-top:4px">
+      <li><b>单票金额：</b>由 ¥10,000（20%）上调为 <b>约 ¥25,000（50%）</b>；最多同时 2 只，合计不超过可用现金。</li>
+      <li><b>与情绪仓位的关系：</b>第二节四阶段表仅用于 G1 情绪闸门「是否开仓」判定，闸门全过后单票金额固定约 2.5 万，<b>不再受各阶段总仓位上限百分比压缩</b>。</li>
+      <li><b>风险提示：</b>硬止损 -5% 不变，单票 2.5 万对应单笔最大亏损约 ¥1,250（总资金 2.5%），<b>高于原「单笔风险 ≤1.5%」约束</b>——此为老板明确选择，风险集中、回撤可能放大，照此执行。</li>
+    </ul>
+  </div>
+
+  <!-- 一、模式设定 -->
+  <div class="sec-title">一、模式设定</div>
+  <table>
+    <tbody>
+      <tr><th style="width:120px">模式</th><td>隔日超短：T 日尾盘确认买入 → T+1 日按规则卖出（持股 1 晚）</td></tr>
+      <tr><th>收益来源</th><td>隔日溢价：主线前排次日情绪惯性溢价；不求大波段，只赚「确定性那一段」</td></tr>
+      <tr><th>预期 / 止损</th><td>单笔目标 +2%–5%；硬止损 <b>-5%</b>；单票 2.5 万对应单笔最大亏损约 ¥1,250（总资金 <b>2.5%</b>）</td></tr>
+      <tr><th>频率与集中度</th><td>每周 2–4 笔；同时持仓 ≤ <b>2 只</b>；单票约 <b>¥25,000</b>（<b>50%</b> 总资金）</td></tr>
+      <tr><th>默认范围</th><td>沪深主板 + 创业板（20cm）；<b>回避</b>北交所、ST/*ST、次新（上市&lt;60日）</td></tr>
+      <tr><th>核心纪律</th><td>不补仓、不摊平、不留 T+2（一字涨停封死除外）；信号不满足就空仓</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 二、择时闸门 -->
+  <div class="sec-title">二、择时闸门 · 情绪周期定仓位</div>
+  <table>
+    <thead>
+      <tr><th style="width:110px">阶段</th><th>客观判定（当日盘后看板数据）</th><th style="width:90px">总仓位上限</th><th style="width:200px">允许的操作</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="pill down">退潮 / 冰点</span></td>
+        <td>跌停家数 ≥ 涨停家数；或 昨涨停溢价 &lt;30%；或 最高连板 ≤ 2 板</td>
+        <td><b>0–10%</b></td>
+        <td>空仓；仅 1 成观察仓试错</td>
+      </tr>
+      <tr>
+        <td><span class="pill blue">修复</span></td>
+        <td>涨停 30–60 家 且 跌停 &lt;15 家 且 溢价 40–60% 且 高度 3–4 板</td>
+        <td><b>20–40%</b></td>
+        <td>主线首板、反包、核心低吸</td>
+      </tr>
+      <tr>
+        <td><span class="pill up">主升</span></td>
+        <td>涨停 ≥60 家 且 封板率 ≥70% 且 溢价 ≥50% 且 高度 ≥5 板（连板梯队 ≥8 只）</td>
+        <td><b>50–70%</b></td>
+        <td>龙头接力、中军、补涨</td>
+      </tr>
+      <tr>
+        <td><span class="pill warn">高位分歧</span></td>
+        <td>高度 ≥5 板 但 封板率 &lt;65%；或 溢价环比降 ≥10pct；或 炸板率 &gt;30%；或 上涨占比 &lt;35%</td>
+        <td><b>≤30%</b></td>
+        <td>只做「分歧转一致 / 反包」，禁接加速</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="note">判定以上一日 15:15 盘后看板为准；若多项指标指向不同档位，<b>取更保守的一档</b>（宁可不做，不可做错）。</div>
+
+  <div class="box amber" style="margin-top:12px">
+    <h3>开仓三闸门（三条全过才开仓，任一不过 → 当日空仓）</h3>
+    <ul class="clean" style="margin-top:4px">
+      <li><b>G1 情绪闸门：</b>所处阶段不是退潮/冰点（总仓位上限 &gt; 0）。</li>
+      <li><b>G2 方向闸门：</b>五问 Q3 有明确主方向（主线持续 ≥2 日，或当日有实质催化）；无主线不做。</li>
+      <li><b>G3 龙头闸门：</b>方向内存在可辨识的核心（龙头 / 前排 / 最高板），且不是「群龙无首」状态。</li>
+    </ul>
+  </div>
+
+  <!-- 三、选股池 -->
+  <div class="sec-title">三、选股池 · 主线内选前排</div>
+  <div class="grid2">
+    <div class="box">
+      <h3>候选类型（优先级从高到低）</h3>
+      <ul class="clean">
+        <li><b>A 分歧反包（首选）</b>：主线核心昨日断板/收跌，今日反包涨停或放量长阳，换手 5%–25%。</li>
+        <li><b>B 龙头低吸</b>：方向最高板 / 辨识龙头，分歧日尾盘守住分时均价。</li>
+        <li><b>C 主线首板 / 补涨</b>：仅在修复、主升期做；首板封单健康或低位补涨首日。</li>
+        <li><b>D 中军（辅）</b>：主方向内成交额前 3、趋势不破 5 日线。</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>排除清单（任一命中即剔除）</h3>
+      <ul class="clean">
+        <li>ST / *ST、退市整理、停牌、上市 &lt;60 交易日、北交所</li>
+        <li>流通市值 &lt;30 亿 或 &gt;300 亿；当日成交额 &lt;3 亿</li>
+        <li>一字板 / 缩量 T 字板（买不到或性价比差）</li>
+        <li>连续加速 ≥3 板且未充分换手</li>
+        <li>当日炸板 / 烂板回封失败 / 长上影 &gt;5%</li>
+        <li>近 5 日有减持 / 解禁 / 业绩预亏 / 问询等负面公告</li>
+        <li>5 日累计涨幅 &gt;40% 的高位鱼尾</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 四、买点 -->
+  <div class="sec-title">四、买点规则 · T日尾盘确认</div>
+  <table>
+    <thead><tr><th style="width:150px">项目</th><th>规则</th></tr></thead>
+    <tbody>
+      <tr><td><b>买入时间窗</b></td><td><b>14:45–14:57</b>（尾盘确认，拒绝盘中追高）</td></tr>
+      <tr><td><b>确认清单<br>（全部满足）</b></td><td>
+        ① 分时：现价 ≥ 分时均价线，14:30 后回撤 ≤2%；<br>
+        ② 涨幅：3%–7%（主板）/ 3%–12%（20cm），或涨停封单健康（打板另议）；<br>
+        ③ 量能：换手 5%–30%，量比 ≥1.2；<br>
+        ④ 板块：所属方向为当日主线且板块未集体炸板；<br>
+        ⑤ 大盘：上证 / 创业板当日跌幅 &lt;1%，尾盘无急跌；<br>
+        ⑥ 个股：无大单砸盘、无冲高回落的长上影。
+      </td></tr>
+      <tr><td><b>分批执行</b></td><td>14:45 建仓 1/2（≤10% 总资金）→ 14:55 复核仍满足全部条件 → 补足 1/2；14:57 未确认 → 放弃，不追</td></tr>
+      <tr><td><b>单日上限</b></td><td>最多买入 <b>2 只</b>，单票约 <b>¥25,000</b>，合计不超过可用现金（2026-12-18 起不再受情绪阶段总仓位上限百分比压缩，详见文首调整备注）</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 五、卖点 -->
+  <div class="sec-title">五、卖点规则 · T+1 日了结</div>
+  <table>
+    <thead><tr><th style="width:180px">T+1 开盘情形</th><th>动作</th><th style="width:120px">执行时间</th></tr></thead>
+    <tbody>
+      <tr><td>一字 / 涨停封死</td><td>持有；开板即卖，回封无望清仓</td><td>全天</td></tr>
+      <tr><td>高开 ≥5%</td><td>冲高不封板 → 先卖一半；回落破分时均价 → 清仓</td><td>9:30–9:45</td></tr>
+      <tr><td>高开 2%–5%</td><td>冲高分批卖；10:00 未创新高 → 清仓</td><td>9:30–10:00</td></tr>
+      <tr><td>平开 ±2%</td><td>15 分钟内不拉升 → 清仓</td><td>9:30–9:45</td></tr>
+      <tr><td>低开 -2% 至 -5%</td><td>9:35 前不翻红 → 清仓</td><td>9:30–9:35</td></tr>
+      <tr><td>跌破 -5%</td><td><b>无条件止损</b>（集合竞价挂单）</td><td>立即</td></tr>
+      <tr><td>14:30 仍未了结</td><td><b>强制清仓</b>（不留 T+2）</td><td>14:45 前</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>原则：</b>不补仓、不摊平、不留到 T+2（一字涨停封死除外）；任何犹豫 → 先卖再说。</div>
+
+  <!-- 六、仓位与风控 -->
+  <div class="sec-title">六、仓位与风控 · 硬约束</div>
+  <table>
+    <thead><tr><th style="width:150px">规则</th><th style="width:170px">阈值</th><th>动作</th></tr></thead>
+    <tbody>
+      <tr><td>单票金额</td><td>约 ¥25,000（总资金 50%）</td><td>2026-12-18 老板指定；最多 2 只，合计 ≤ 可用现金</td></tr>
+      <tr><td>单笔风险</td><td>约总资金 2.5%（已上调）</td><td>单票 2.5 万 × 止损 5% = ¥1,250；原 ≤1.5% 约束同步放宽</td></tr>
+      <tr><td>连续亏损</td><td>连亏 2 笔 / 3 笔</td><td>下一笔半仓 / 停手 1 个交易日复盘</td></tr>
+      <tr><td>账户回撤</td><td>8% / 12% / 15%</td><td>仓位上限减半 / 停 3 个交易日 / 停手全面复核</td></tr>
+      <tr><td>禁止事项</td><td>—</td><td>融资、摊平、追高、无信号开仓</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 七、每日 SOP -->
+  <div class="sec-title">七、每日执行 SOP</div>
+  <div class="flow">
+    <div class="step"><div class="t">T-1 15:30 盘后</div>五问复盘 → 判情绪阶段 → 定次日观察方向</div>
+    <div class="step"><div class="t">T 09:15–09:25</div>竞价锚定：看情绪、外围、消息</div>
+    <div class="step"><div class="t">T 13:30–14:35</div>跟踪主线与候选：分时 / 量能 / 板块</div>
+    <div class="step"><div class="t">T 14:35–14:45</div>实时扫描出 3–5 只候选</div>
+    <div class="step"><div class="t">T 14:45–14:57</div>按买点清单成交</div>
+    <div class="step"><div class="t">T+1 09:25–14:45</div>按卖点表了结</div>
+    <div class="step"><div class="t">T+1 15:30</div>记录交易日志、更新净值与胜率</div>
+  </div>
+
+  <!-- 八、验证标准 -->
+  <div class="sec-title">八、验证与晋级标准（先纸盘、后实盘）</div>
+  <table>
+    <thead><tr><th style="width:150px">指标</th><th style="width:160px">门槛</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>纸面样本</td><td>≥20 交易日 或 ≥30 笔</td><td>先模拟/纸面跟踪，不投真金</td></tr>
+      <tr><td>胜率</td><td>≥52%（扣费后）</td><td>以 T+1 了结价计</td></tr>
+      <tr><td>盈亏比</td><td>≥1.5</td><td>平均盈利 / 平均亏损</td></tr>
+      <tr><td>单笔期望</td><td>≥ +0.5%（扣费后）</td><td>成本按往返 0.12% 计提</td></tr>
+      <tr><td>最大回撤</td><td>≤10%</td><td>纸面净值曲线</td></tr>
+      <tr><td>晋级</td><td>达标 → ≤20% 资金小仓实盘</td><td>再跑 1 个月复核；不达标 → 调参或停</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 九、今日试跑 -->
+  <div class="sec-title">九、用今日（2026-12-18）数据试跑</div>
+  <div class="ex">
+    <b>今日盘面：</b>涨停 50（不含ST）/ 跌停 20 / 封板率 75% / 昨涨停溢价 59.18% / 最高 9 板 / 上涨占比 29%。<br>
+    <b>情绪判定：</b>上涨占比 &lt;35% → 命中「高位分歧（结构市）」→ 总仓位上限 ≤30%，只做分歧转一致/反包。<br>
+    <b>闸门检查：</b>G1 通过（非退潮）；G2 通过（海南自贸为明确方向）；<b>G3 不通过</b>——海南方向「群龙无首」，缺少可辨识的绝对龙头。<br>
+    <b>规则结论：</b>今日<b>空仓观望</b>，等主线走出龙头（或出现分歧反包核心）再按买点介入；不因"有涨停潮"而破例。
+  </div>
+
+  <footer>
+    规则版本 v1.0 · 2026-12-18 制定。所有阈值均为初始默认参数，须经纸面跟踪与回测校准后方可用于实盘；不构成投资建议，不承诺收益。市场有风险，交易需谨慎，最终决策与风险由交易者自行承担。
+  </footer>
+
+</div>
+</body>
+</html>

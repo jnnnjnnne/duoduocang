@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12-21 收盘龙头确认 + 12-22 明日计划（收盘终版）</title>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#fff; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb;
+    --red:#dc2626; --red-bg:#fef2f2; --green:#16a34a; --green-bg:#f0fdf4;
+    --accent:#1e40af; --accent-bg:#eff6ff; --amber:#d97706; --amber-bg:#fffbeb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.65;padding:22px 16px 48px;}
+  .wrap{max-width:1080px;margin:0 auto;}
+  header{border-bottom:2px solid var(--accent);padding-bottom:13px;margin-bottom:16px;}
+  h1{font-size:22px;color:var(--accent);}
+  .meta{font-size:12.5px;color:var(--sub);margin-top:4px;}
+  .verdict{background:var(--green-bg);border:1px solid #86efac;border-left:6px solid var(--green);border-radius:10px;padding:15px 18px;margin-bottom:18px;}
+  .verdict h2{font-size:18px;color:var(--green);margin-bottom:5px;}
+  .verdict p{font-size:14px;color:#14532d;}
+  .sec-title{font-size:15.5px;font-weight:700;color:var(--accent);margin:24px 0 10px;display:flex;align-items:center;gap:8px;}
+  .sec-title::before{content:"";width:4px;height:15px;background:var(--accent);border-radius:2px;}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;margin-left:auto;white-space:nowrap;}
+  .tag.fact{background:var(--accent-bg);color:var(--accent);border:1px solid #bfdbfe;}
+  .tag.guess{background:var(--amber-bg);color:var(--amber);border:1px solid #fcd34d;}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:9px;overflow:hidden;font-size:12.8px;box-shadow:0 1px 3px rgba(0,0,0,.04);margin-bottom:6px;}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#f8fafc;color:var(--sub);font-weight:600;font-size:12px;}
+  tr:last-child td{border-bottom:none;}
+  .up{color:var(--red);font-weight:700;}
+  .down{color:var(--green);font-weight:700;}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:13px 16px;font-size:13px;margin-bottom:10px;}
+  .box p{margin:5px 0;}
+  .box.amber{background:var(--amber-bg);border-color:#fcd34d;}
+  .box.red{background:var(--red-bg);border-color:#fecaca;}
+  .gate{display:inline-block;padding:2px 10px;border-radius:6px;font-size:12px;font-weight:700;}
+  .gate.pass{background:var(--red-bg);color:var(--red);}
+  .gate.fail{background:var(--green-bg);color:var(--green);}
+  ul.clean{list-style:none;padding:0;}
+  ul.clean li{position:relative;padding:4px 0 4px 17px;font-size:13px;}
+  ul.clean li::before{content:"▸";position:absolute;left:0;color:var(--accent);}
+  .note{font-size:11.8px;color:var(--sub);margin-top:7px;line-height:1.7;}
+  footer{margin-top:26px;padding-top:13px;border-top:1px solid var(--line);font-size:11.5px;color:var(--sub);line-height:1.8;}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  @media(max-width:760px){.split{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>隔日超短 · 12-21 收盘龙头确认 + 12-22 明日计划</h1>
+  <div class="meta">账户：纸面 ¥50,000 · 起始 2026-12-21 · 仅模拟，不构成投资建议 · <b>收盘终版</b>，取数 2026-12-21 15:03–15:10（已收盘）</div>
+</header>
+
+<div class="verdict">
+  <h2>结论先行：明日（12-22）空仓</h2>
+  <p>收盘终版复核维持盘中判断——软件/信创/网安方向当日为全市场最强板块，且已出现 3 板龙头（太极股份、海能达）与首板潮，但<b>龙头缩量未充分换手、双 3 板辨识度未归一、板块属消息驱动首日且中期资金仍净流出</b>，G3 龙头闸门不通过。按规则「任一闸门不过即空仓」，明日不买入。</p>
+</div>
+
+<div class="box amber">
+  <p><b>数据时点与口径（先看这里）：</b></p>
+  <p>① 取数时间 <b>15:03–15:10</b>，A 股已收盘（行情状态「盘后准备中」），本报告为<b>收盘终版</b>，取代 14:58 盘中快照版。</p>
+  <p>② 数据源：腾讯 NeoData 金融数据搜索（指数/个股行情、板块资金、市场宽度）、界面新闻《A股收评》（15:03）、财联社《12月21日午间涨停分析》（11:49）、界面午间涨跌停分析（11:37）。</p>
+  <p>③ 口径说明：涨停 <b>92</b> 家、跌停 19 家为界面收评口径，<b>未标注是否含 ST</b>；「不含 ST」的收盘涨停家数<b>未取得</b>。封板率 79%、连板 8 只、涨停 79 家为<b>财联社午间口径（明确不含 ST）</b>，收盘确切值未取得，据实并列、不编造。</p>
+</div>
+
+<div class="sec-title">一、账户状态 <span class="tag fact">可验证</span></div>
+<table>
+  <tr><th style="width:150px">项目</th><th>数值</th><th style="width:230px">来源</th></tr>
+  <tr><td>账户是否关闭</td><td>closed = false（运行中）</td><td>ledger.json</td></tr>
+  <tr><td>持仓</td><td>positions = []（空仓）</td><td>ledger.json</td></tr>
+  <tr><td>可用现金</td><td>¥50,000.00</td><td>ledger.json</td></tr>
+  <tr><td>历史成交</td><td>0 笔；净值 ¥50,000，回撤 0%</td><td>ledger.json</td></tr>
+</table>
+
+<div class="sec-title">二、全市场情绪（收盘）<span class="tag fact">可验证</span></div>
+<table>
+  <tr><th>指标</th><th>数值</th><th>指标</th><th>数值</th></tr>
+  <tr><td>上证指数</td><td>3624.26，<span class="up">+0.12%</span>（+4.52 点）</td><td>深成指 / 创业板</td><td><span class="up">10833.03 / +1.03%</span>；<span class="up">2365.32 / +1.15%</span></td></tr>
+  <tr><td>两市成交额</td><td>13,598.87 亿元（较昨 +132.44 亿）</td><td>上涨 / 下跌</td><td><span class="up">4,714</span> / <span class="down">777</span> 家（约 85% 上涨）</td></tr>
+  <tr><td>涨停 / 跌停</td><td>92 / 19 家（收评口径，未标注含 ST 与否）</td><td>昨涨停指数</td><td><span class="up">+3.09%</span>（02031283.PT，正溢价）</td></tr>
+  <tr><td>涨停梯队（午间·不含ST）</td><td>涨停 79、连板 8、封板未遂 21、封板率 <b>79%</b></td><td>全市场最高板</td><td>国光电器 10 天 6 板（端侧 AI，非软件方向）</td></tr>
+</table>
+<div class="note">上一版（14:58 盘中）曾记录「昨涨停股 68.42% 上涨、昨日连板指数 +6.36%」，本次收盘未重新取到该比例口径数据，故不沿用，仅保留本次可查证的「昨涨停指数 +3.09%」。两项均为正溢价，不触发退潮判定。</div>
+
+<div class="sec-title">三、软件方向涨停梯队（收盘）<span class="tag fact">可验证</span></div>
+<table>
+  <tr><th>层级</th><th>个股</th><th>收盘涨幅</th><th>换手率</th><th>量比</th><th>成交额</th><th>梯队性质</th></tr>
+  <tr><td><b>3 板</b></td><td>太极股份 002368</td><td class="up">+9.99%</td><td>3.62%</td><td>0.88</td><td>3.51 亿</td><td>网安/信创/软件；盘中开板（振幅 5.03%、最低 15.03）后回封，缩量</td></tr>
+  <tr><td><b>3 板</b></td><td>海能达 002583</td><td class="up">+10.05%</td><td>1.28%</td><td>0.44</td><td>1.85 亿</td><td>一字板（振幅 0），量子科技/卫星通信属性，偏硬件</td></tr>
+  <tr><td>2 板（非连续）</td><td>天融信 002212 · 电科网安 002118</td><td class="up">—</td><td>—</td><td>—</td><td>—</td><td>午间记为「4 天 2 板 / 3 天 2 板」，属累计型，连续 2 板薄弱</td></tr>
+  <tr><td>首板潮</td><td>中国软件 600536</td><td class="up">+10.00%</td><td>2.74%</td><td>1.90</td><td>7.13 亿</td><td>信创（麒麟 OS），盘中开板（振幅 10%）</td></tr>
+  <tr><td>首板潮</td><td>三六零 601360</td><td class="up">+10.05%</td><td>1.53%</td><td>1.11</td><td>9.20 亿</td><td>开盘 1 分钟涨停、盘中开板（振幅 7.29%）</td></tr>
+  <tr><td>首板潮</td><td>安恒信息 / 三未信安 / 亚信集团 / 盛邦安全</td><td class="up">20cm 涨停</td><td>—</td><td>—</td><td>—</td><td>科创板/创业板 20% 涨停（证券时报网）</td></tr>
+  <tr><td>首板潮</td><td>格尔软件 / 中新赛克 / 信雅达 / 用友网络 / 税友股份</td><td class="up">10% 涨停</td><td>—</td><td>—</td><td>—</td><td>网安/信创多股涨停（证券时报网、界面）</td></tr>
+</table>
+<div class="note">据实修正上一版：上版写「软件方向 2 板完全缺失」过于绝对；界面午间数据明确列有天融信（4 天 2 板）、电科网安（3 天 2 板），故本次补入，但二者为「N 天 2 板」累计型，并非连续 2 连板。太极股份 K 线（前复权）12-17 +9.97%、12-18 +9.98%、12-21 +9.99%，为连续 3 个涨停板。海能达连板天数：NeoData 字段=2、财联社午间=3，口径有差异，据实并列。</div>
+
+<div class="sec-title">四、板块与驱动 <span class="tag fact">可验证</span></div>
+<table>
+  <tr><th>板块（NeoData）</th><th>收盘涨幅</th><th>当日主力净流入</th><th>近 5 日主力净流入</th></tr>
+  <tr><td>软件开发 01801104.PT</td><td class="up">+6.34%</td><td class="up">+52.2 亿</td><td class="up">+18.3 亿</td></tr>
+  <tr><td>信创 02GN2043.PT</td><td class="up">+5.60%</td><td class="up">+89.6 亿</td><td class="down">-55.0 亿</td></tr>
+  <tr><td>网络安全 02003655.PT</td><td class="up">+5.83%</td><td class="up">+87.1 亿</td><td class="down">-19.2 亿</td></tr>
+</table>
+<div class="box">
+  <p><b>可查证催化（公开新闻）：</b></p>
+  <ul class="clean">
+    <li>12-20 国家数据局就《国家数据基础设施建设行动计划（公开征求意见稿）》征求意见，提出「三年夯基、两年提质」两阶段安排 —— 大数据/信创方向（证券时报网 12-21）。</li>
+    <li>微软将关键产品迁移至后量子混合密码的期限由 2029 年提前至 2027 年底，叠加 NSA 警示 —— 信息安全/抗量子密码方向（证券时报网、21世纪经济报道 12-21）。</li>
+    <li>12-18 星河动力「火鸟六号」垂直起降回收试验成功 —— 商业航天方向（东方财富证券 12-21），海能达为相关 ETF 成分股。</li>
+  </ul>
+  <p class="note">上述为媒体可查证的公开信息，不等于对持续性的保证。软件开发板块当日资金流入居市场第 1，但信创、网络安全近 5 日主力仍为净流出，符合「消息驱动首日、中期资金未回流」特征。</p>
+</div>
+
+<div class="sec-title">五、三闸门判定 <span class="tag guess">推测判断</span></div>
+<div class="box">
+  <p><b>阶段判定：</b>涨停 92≥60、封板率 79%（午间）≥70%、昨涨停指数 +3.09%（正溢价）、最高 6 板≥5、连板 8 只（午间）——多项指向<b>主升档</b>（上限 50–70%），上涨占比约 85% 属普涨高潮，非「高位分歧」（后者要求上涨占比&lt;35%）。封板率与连板数为午间快照，收盘确切值未取得。</p>
+  <p><b>G1 情绪闸门：<span class="gate pass">通过</span></b> 跌停 19＜涨停 92、昨涨停指数 +3.09% 为正、最高 6 板，不属退潮/冰点。</p>
+  <p><b>G2 方向闸门：<span class="gate pass">通过</span></b> 软件/信创/网安方向明确且当日有实质催化（国家数据局政策、微软后量子密码），板块涨幅全市场居前。但持续性未满足「主线≥2 日」：信创近 5 日主力净流出 55 亿，属当日催化首日。</p>
+  <p><b>G3 龙头闸门：<span class="gate fail">不通过</span></b>（本次核心）</p>
+  <ul class="clean">
+    <li><b>龙头缩量未确认：</b>太极股份 3 板但换手仅 3.62%、量比 0.88，且盘中开板回封（振幅 5.03%），属「连续加速≥3 板且未充分换手」，命中排除清单；不满足买点「换手 5%–30%、量比≥1.2」。</li>
+    <li><b>双 3 板辨识度未归一：</b>海能达一字（振幅 0）、量比 0.44，命中「一字板」排除项，且偏硬件通信/量子属性，非纯软件龙头；太极与海能达并列 3 板，龙头 focal 分散。</li>
+    <li><b>梯队连续性偏弱：</b>虽有 2 板（天融信、电科网安）但为「N 天 2 板」累计型，连续 2 连板稀薄；最高板在端侧 AI（国光电器 6 板），软件方向非市场绝对核心。</li>
+    <li><b>持续性未验证：</b>板块为消息驱动首日，信创近 5 日主力净流出，无连续走强证据。</li>
+  </ul>
+  <p><b>规则结论：</b>任一闸门不过即空仓 → <b>12-22 不开仓</b>。与今日 14:35 尾盘任务判定一致，收盘终版数据复核后维持不变。</p>
+</div>
+
+<div class="sec-title">六、12-22 计划与验证信号 <span class="tag guess">推测判断 / 条件性</span></div>
+<div class="split">
+  <div class="box red">
+    <p><b>执行决定：空仓</b></p>
+    <p>无昨日持仓，无需兜底卖出。不打板、不低吸、不做首板补涨。</p>
+    <p class="note">口径提示：本次不涉及单票金额。任务书写「单票约 ¥10,000（≤20%）」，规则手册 v1.0 文首调整为「约 ¥25,000（50%）」，两者存在差异；若后续 G3 转通过，须先确认以哪个为准。</p>
+  </div>
+  <div class="box">
+    <p><b>明日关键验证信号（可证伪）：</b></p>
+    <ul class="clean">
+      <li><b>龙头能否晋级：</b>太极股份能否放量换手（换手升至 5%以上、量比＞1.2）晋级 4 板；若继续缩量/一字或断板 → 证伪。</li>
+      <li><b>2 板梯队补位：</b>天融信、电科网安能否走出连续 2 板，或中国软件/三六零等首板股晋级 2 板，形成「3→2→1」连续梯队。</li>
+      <li><b>板块能否延续：</b>软件/信创/网安能否连续第 2 日放量上涨、主力资金能否连续净流入（重点看信创近 5 日净流出是否收窄）。</li>
+      <li><b>有无高低切：</b>资金是否从高位股（国光电器 6 板）切向软件低位，还是软件内部高低切；若龙头分歧、资金转向他处 → 证伪。</li>
+    </ul>
+    <p class="note">仅在以上信号多数兑现、G3 转为通过后，才考虑 B 龙头低吸 / A 分歧反包；此为条件预案，非明日执行指令。</p>
+  </div>
+</div>
+
+<div class="sec-title">七、可验证 / 推测 分界 <span class="tag fact">自我核查</span></div>
+<table>
+  <tr><th style="width:110px">类别</th><th>内容</th></tr>
+  <tr><td><b>可验证数据</b></td><td>账户状态；上证/深成指/创业板点位与涨幅；两市成交额；涨跌家数；涨停/跌停家数及口径说明；昨涨停指数涨幅；个股涨幅/换手/量比/成交额；太极股份 3 连板 K 线；三大板块涨幅与资金；财联社/界面午间梯队；国家数据局与微软后量子密码等公开新闻。均可由所列数据源复核。</td></tr>
+  <tr><td><b>推测判断</b></td><td>阶段归入「主升档」；G1/G2/G3 闸门结论；「龙头未确认/辨识度未归一/持续性未验证」的性质判断；空仓决定；明日验证信号与条件预案。均为主观规则映射，非客观事实。</td></tr>
+  <tr><td><b>已剔除/未取得</b></td><td>收盘「不含 ST」涨停家数、收盘封板率与连板确切数（仅保留午间值并标注）；本次未重新取到的「昨涨停股红盘率」比例口径（不沿用旧值）；无法查证的内容一律不写入。</td></tr>
+</table>
+
+<footer>
+  <p><b>引用（MLA 格式）：</b></p>
+  <p>财联社. "12月21日午间涨停分析." <i>财联社</i>, 21 Dec. 2026.<br>
+  界面新闻. "午间涨跌停股分析：83只涨停股、18只跌停股，网络安全概念活跃，海能达、太极股份3连板." <i>界面新闻</i>, 21 Dec. 2026.<br>
+  界面新闻. "A股收评：深成指、创业板指均涨超1%，全市场超4700只个股上涨，网络安全等概念走强." <i>界面新闻</i>, 21 Dec. 2026.<br>
+  证券时报网. "突然直线拉升，20%涨停！一则消息彻底引爆信息安全概念." <i>证券时报网</i>, 21 Dec. 2026.<br>
+  证券时报网. "利好引爆！601360开盘1分钟涨停，封单超194万手." <i>证券时报网</i>, 21 Dec. 2026.<br>
+  21世纪经济报道. "提前2年！微软加速切换后量子密码，海能达3连板，这条主线火了." <i>21世纪经济报道</i>, 21 Dec. 2026.<br>
+  腾讯 NeoData 金融数据搜索服务. 指数、个股行情与板块资金流向查询（取数时间 2026-12-21 15:03–15:10）. 2026.</p>
+  <p style="margin-top:9px">本报告为隔日超短纸面交易的纪律性复盘与条件预案，仅模拟、不动真钱，不构成任何投资建议。所有参数为初始默认值，未经回测校准。市场有风险，决策与风险由交易者自行承担。</p>
+</footer>
+
+</div>
+</body>
+</html>

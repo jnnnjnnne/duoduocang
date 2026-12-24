@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A股盘后总结 · 2026-12-17</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --text:#1e293b; --sub:#64748b;
+    --accent:#1e40af; --accent2:#3b82f6; --red:#dc2626; --green:#16a34a;
+    --amber:#d97706; --border:#e2e8f0; --soft:#f1f5f9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;font-size:15px}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+  header{background:linear-gradient(135deg,#1e3a5f 0%,#1e40af 100%);color:#fff;border-radius:14px;padding:30px 34px;box-shadow:0 8px 24px rgba(30,64,175,.18)}
+  header h1{font-size:27px;font-weight:700;letter-spacing:.5px}
+  header .meta{margin-top:8px;font-size:13px;opacity:.85}
+  header .tag{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:3px 12px;border-radius:20px;font-size:12px;margin-top:14px}
+  .tldr{background:var(--card);border-radius:14px;padding:26px 30px;margin-top:22px;border-left:5px solid var(--accent);box-shadow:0 3px 14px rgba(0,0,0,.05)}
+  .tldr h2{font-size:15px;color:var(--accent);letter-spacing:1px;margin-bottom:12px}
+  .tldr .verdict{font-size:20px;font-weight:700;line-height:1.6;margin-bottom:14px}
+  .tldr .verdict em{color:var(--amber);font-style:normal}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0 6px}
+  .kpi{background:var(--soft);border-radius:10px;padding:13px 15px;text-align:center}
+  .kpi .lab{font-size:12px;color:var(--sub)}
+  .kpi .val{font-size:20px;font-weight:700;margin-top:4px}
+  .up{color:var(--red)!important} .down{color:var(--green)!important}
+  .frame{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+  .frame div{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px 15px;font-size:13px}
+  .frame b{color:var(--accent)}
+  section{background:var(--card);border-radius:14px;padding:26px 30px;margin-top:20px;box-shadow:0 3px 14px rgba(0,0,0,.045)}
+  section h2{font-size:19px;color:var(--accent);padding-bottom:12px;border-bottom:2px solid var(--border);margin-bottom:18px;display:flex;align-items:center;gap:9px}
+  section h2 .no{background:var(--accent);color:#fff;width:26px;height:26px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+  h3{font-size:15px;color:var(--text);margin:18px 0 8px}
+  p{margin:9px 0;color:#334155}
+  .lead{background:#eff6ff;border-left:3px solid var(--accent2);padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:14px;font-weight:600;color:#1e3a8a}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+  th,td{padding:9px 10px;text-align:center;border-bottom:1px solid var(--border)}
+  th{background:var(--soft);color:var(--sub);font-weight:600}
+  td.name{text-align:left;font-weight:600}
+  tr:hover td{background:#fafcff}
+  .chart{width:100%;height:330px;margin:8px 0}
+  .chart-sm{height:260px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+  .scard{border:1px solid var(--border);border-radius:10px;padding:14px 16px;background:linear-gradient(180deg,#fff,#fafcff)}
+  .scard.upline{border-top:3px solid var(--red)} .scard.downline{border-top:3px solid var(--green)}
+  .scard h4{font-size:14px;margin-bottom:6px}
+  .scard ul{list-style:none;font-size:13px;color:var(--sub)}
+  .scard li{padding:3px 0;border-bottom:1px dashed var(--border)}
+  .scard li:last-child{border:none}
+  .ladder{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .rung{display:flex;align-items:center;gap:14px;background:var(--soft);border-radius:9px;padding:11px 15px}
+  .rung .lv{background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:5px 11px;border-radius:7px;white-space:nowrap}
+  .rung .nm{font-weight:600} .rung .why{color:var(--sub);font-size:13px;margin-left:auto;text-align:right}
+  .flow{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
+  @media(max-width:760px){.flow{grid-template-columns:1fr}}
+  .flow .box{border-radius:10px;padding:15px 18px}
+  .flow .in{background:#fef2f2;border:1px solid #fecaca}
+  .flow .out{background:#f0fdf4;border:1px solid #bbf7d0}
+  .flow h4{font-size:14px;margin-bottom:8px}
+  .flow .in h4{color:var(--red)} .flow .out h4{color:var(--green)}
+  .flow li{list-style:none;font-size:13px;padding:4px 0;color:#334155}
+  .note{font-size:12px;color:var(--sub);margin-top:8px}
+  .watch li{margin:8px 0 8px 22px;color:#334155;font-size:14px}
+  .watch b{color:var(--accent)}
+  .risk{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px 18px;margin-top:16px;font-size:13px;color:#92400e}
+  footer{margin-top:26px;background:#eef2f8;border-radius:12px;padding:22px 28px;font-size:12px;color:var(--sub);line-height:1.8}
+  footer b{color:var(--text)}
+  .src{font-size:11.5px;color:#94a3b8;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>A股盘后总结 · 2026年12月17日（周四）</h1>
+    <div class="meta">数据截至收盘 | 上证指数 3616.04 点 · 全市场成交额 1.35 万亿元 | 结构性分化 · 缩量博弈</div>
+    <span class="tag">全景复盘 · 技术面三维 · 情绪与资金</span>
+  </header>
+
+  <div class="tldr">
+    <h2>核心结论 · TL;DR</h2>
+    <div class="verdict">市场处于<em>「高开低走、缩量分歧」</em>状态：外围芯片利好早盘集中兑现，科技成长领涨但午后承接不足，指数涨跌互现，风格呈"科技强、消费弱"的存量博弈格局。方向未明，等待确认优于提前押注。</div>
+    <div class="kpis">
+      <div class="kpi"><div class="lab">上证指数</div><div class="val down">3616.04 <span style="font-size:13px">-0.17%</span></div></div>
+      <div class="kpi"><div class="lab">创业板指</div><div class="val up">2366.47 <span style="font-size:13px">+0.31%</span></div></div>
+      <div class="kpi"><div class="lab">两市成交额</div><div class="val">1.35万亿</div></div>
+      <div class="kpi"><div class="lab">较上日</div><div class="val down">缩量503亿</div></div>
+      <div class="kpi"><div class="lab">涨停 / 跌停</div><div class="val"><span class="up">50</span> / <span class="down">24</span></div></div>
+    </div>
+    <div class="frame">
+      <div><b>条件 →</b> 3600 点支撑有效、科技主线放量延续</div>
+      <div><b>操作 →</b> 轻仓参与强势主线，忌追高一致预期</div>
+      <div><b>止损 →</b> 跌破今日低点 3612 / 缩量破位即减仓</div>
+    </div>
+    <div class="note">市场状态定性为"分歧"：多空博弈激烈、方向不明。仓位管理优先于方向判断。</div>
+  </div>
+
+  <section>
+    <h2><span class="no">1</span>六大指数收盘</h2>
+    <div class="lead">指数涨跌互现，小盘成长占优、权重蓝筹承压——上证、上证50、沪深300 收绿，创业板、中证1000、北证50 收红，结构性分化特征清晰。</div>
+    <table>
+      <thead><tr><th>指数</th><th>收盘点位</th><th>涨跌幅</th><th>涨跌点数</th><th>振幅</th><th>样本成交额(亿)</th></tr></thead>
+      <tbody>
+        <tr><td class="name">上证指数</td><td>3616.04</td><td class="down">-0.17%</td><td class="down">-6.10</td><td>0.59%</td><td>6242.71</td></tr>
+        <tr><td class="name">深证成指</td><td>10813.23</td><td class="up">+0.07%</td><td class="up">+7.04</td><td>1.20%</td><td>7271.46</td></tr>
+        <tr><td class="name">创业板指</td><td>2366.47</td><td class="up">+0.31%</td><td class="up">+7.26</td><td>1.71%</td><td>3403.55</td></tr>
+        <tr><td class="name">科创50</td><td>1340.12</td><td class="down">-0.27%</td><td class="down">-3.67</td><td>1.70%</td><td>839.27</td></tr>
+        <tr><td class="name">沪深300</td><td>3992.54</td><td class="down">-0.07%</td><td class="down">-2.66</td><td>0.69%</td><td>3920.93</td></tr>
+        <tr><td class="name">中证500</td><td>6536.21</td><td class="down">-0.39%</td><td class="down">-25.91</td><td>1.32%</td><td>2225.01</td></tr>
+        <tr><td class="name">中证1000</td><td>6203.24</td><td class="up">+0.17%</td><td class="up">+10.70</td><td>1.16%</td><td>2649.80</td></tr>
+        <tr><td class="name">上证50</td><td>2772.24</td><td class="down">-0.19%</td><td class="down">-5.39</td><td>0.58%</td><td>1076.99</td></tr>
+        <tr><td class="name">北证50</td><td>829.26</td><td class="up">+0.19%</td><td class="up">+1.54</td><td>1.35%</td><td>91.50</td></tr>
+      </tbody>
+    </table>
+    <div class="src">口径说明：指数成交额为对应样本股合计，不等同交易所全市场成交额。数据时间：2026-12-17 收盘。</div>
+    <div id="chart1" class="chart"></div>
+  </section>
+
+  <section>
+    <h2><span class="no">2</span>市场特征：量能、风格与赚钱效应</h2>
+    <div class="lead">量能温和收缩、个股涨多跌少但涨停数偏低，赚钱效应集中于少数科技题材，广度尚可而强度不足。</div>
+    <div class="grid2">
+      <div>
+        <h3>市场广度</h3>
+        <div id="chart2" class="chart chart-sm"></div>
+      </div>
+      <div>
+        <h3>涨跌停结构</h3>
+        <div id="chart3" class="chart chart-sm"></div>
+      </div>
+    </div>
+    <h3>解读</h3>
+    <p><b>量能：</b>沪深两市成交 13514 亿元（沪市 6243 亿、深市 7271 亿），较上一交易日缩量约 503 亿元；沪深京三市约 1.36 万亿。量能回落显示增量资金入场意愿有限，存量博弈特征延续。（数据来源：综合公开市场数据，2026-12-17）</p>
+    <p><b>风格：</b>创业板指、中证1000 等成长小盘跑赢上证50、沪深300 等价值权重，"科技强、消费弱"格局明确。通信、计算机、电子、机械、军工等科技方向领涨，银行、公用事业、煤炭、食品饮料等传统权重领跌。</p>
+    <p><b>赚钱效应：</b>全市场 2726 只上涨、2615 只下跌，红盘占比略占优；涨停 50 家、跌停 24 家，封板率 64%、连板股 8 只。指数冲高回落叠加涨停数偏低，赚钱效应呈"点状集中"而非"面上扩散"。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">3</span>核心驱动：事件 → 解读 → 映射</h2>
+    <div class="lead">今日主线由外围科技映射与产业催化共同驱动，但"利好兑现"与"内外线切换"导致午后回落。</div>
+    <h3>驱动一：隔夜美股芯片股大涨，点燃科技成长</h3>
+    <p><b>事实 →</b> 隔夜美股三大指数收涨，费城半导体指数涨近 6%，芯片、存储、光通信全线走强；今晨日韩股市双双高开。<b>解读 →</b> 外围 AI 交易回暖直接映射 A 股算力硬件、半导体、CPO 方向。<b>映射 →</b> 早盘 5G、人工智能主题 ETF 放量大涨，通信、电子板块领涨。<b>风险 →</b> 利好在开盘价集中反映后短线资金兑现，权重科技承接不足是午后回落主因。</p>
+    <h3>驱动二：题材催化——网络安全 / 人形机器人 / 中电科系</h3>
+    <p>网络安全受海外 AI 安全模型发布催化，量子科技、eSIM 概念活跃；人形机器人受商业化加速预期驱动，产业从小批量验证迈向规模化；中电科系、智能音箱等题材接力。相关方向封板个股密集，构成今日涨停梯队主干。</p>
+    <div class="risk">风险提示：题材驱动多为事件性、情绪性催化，缺乏业绩兑现支撑，追高一致预期标的的赔率显著下降，需警惕次日高开回落。</div>
+  </section>
+
+  <section>
+    <h2><span class="no">4</span>领涨 / 领跌板块</h2>
+    <div class="lead">科技成长方向全面占优，传统周期与消费板块调整——板块分化对应资金"弃旧买新"的结构性迁移。</div>
+    <div class="cards">
+      <div class="scard upline">
+        <h4 class="up">▲ 领涨方向</h4>
+        <ul>
+          <li>通信 / 5G / CPO 光模块</li>
+          <li>网络安全 · 量子科技 · eSIM</li>
+          <li>人形机器人 · 智能音箱</li>
+          <li>中电科系 · 消费电子</li>
+          <li>贵金属 · 有色金属 · 电机</li>
+        </ul>
+      </div>
+      <div class="scard downline">
+        <h4 class="down">▼ 领跌方向</h4>
+        <ul>
+          <li>光伏设备 · 硅片 · 电力设备</li>
+          <li>汽车拆解 · 乘用车</li>
+          <li>煤炭采选 · 钢铁 · 公用事业</li>
+          <li>银行 · 多元金融 · 房地产</li>
+          <li>传媒 · 酒店餐饮 · 旅游</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">板块排名来源：综合公开市场数据，2026-12-17 收盘；以涨跌幅与盘面反馈综合归纳。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">5</span>涨停梯队与连板天梯</h2>
+    <div class="lead">全市场涨停 48–50 只（口径差异）、连板 8 只、封板率 64%。高标集中于网络安全、机器人、消费电子三条主线。</div>
+    <div class="ladder">
+      <div class="rung"><span class="lv">8天6板</span><span class="nm">二六三</span><span class="why">网络安全 / eSIM · 空间龙头</span></div>
+      <div class="rung"><span class="lv">8天4板</span><span class="nm">国光电器</span><span class="why">智能音箱 / 消费电子</span></div>
+      <div class="rung"><span class="lv">4连板</span><span class="nm">首开股份</span><span class="why">人形机器人 · 方向最密集</span></div>
+      <div class="rung"><span class="lv">4天2板</span><span class="nm">兰石重装</span><span class="why">可控核聚变</span></div>
+      <div class="rung"><span class="lv">3连板</span><span class="nm">电科芯片</span><span class="why">中电科系</span></div>
+      <div class="rung"><span class="lv">2连板</span><span class="nm">思特奇 / 鸣志电器 / 千里科技</span><span class="why">JEPA模型 / 机器人</span></div>
+    </div>
+    <p class="note">首板活跃方向：机器人（北特科技、鹿山新材、襄阳轴承）、网络安全（电科网安、天奥电子、太极股份）、消费电子（美格智能、惠威科技）等。数据来源：盘面公开数据，2026-12-17。</p>
+    <div class="risk">风险提示：高标股（6 板以上）已进入高位分歧区，炸板与补跌风险显著上升；连板数量偏少反映接力资金谨慎，中位股（三进四/四进五）属高风险区。</div>
+  </section>
+
+  <section>
+    <h2><span class="no">6</span>资金流向</h2>
+    <div class="lead">主力资金集中流入通信、消费电子等科技方向，流出半导体、电池等前期涨幅较大板块，呈现"高低切换"特征。</div>
+    <div class="flow">
+      <div class="box in">
+        <h4>▲ 主力净流入</h4>
+        <ul>
+          <li>通信设备 <b>+35.57 亿</b>（板块居首）</li>
+          <li>元件 · 消费电子 · 5G 概念</li>
+          <li>共封装光学（CPO）· 芯片</li>
+          <li>个股：东山精密 <b>+14.95 亿</b>（居首）</li>
+          <li>瑞芯微 · 中际旭创</li>
+        </ul>
+      </div>
+      <div class="box out">
+        <h4>▼ 主力净流出</h4>
+        <ul>
+          <li>半导体 · IT服务 · 电池</li>
+          <li>存储器（兑现海外涨价预期）</li>
+          <li>光伏 · 太阳能</li>
+          <li>个股：浙大网新 <b>-5.61 亿</b>（居首）</li>
+          <li>拓荆科技 · 恒瑞医药</li>
+        </ul>
+      </div>
+    </div>
+    <p class="note">全市场主力净流入超 1 亿元个股 73 只，净流出超 1 亿元个股 70 只。数据来源：综合公开资金数据，2026-12-17 收盘。</p>
+  </section>
+
+  <section>
+    <h2><span class="no">7</span>宏观快照</h2>
+    <div class="lead">人民币汇率维持强势区间，对外资情绪与成长风格偏友好；大宗商品数据本时段数据源未覆盖。</div>
+    <table>
+      <thead><tr><th>指标</th><th>最新值</th><th>当日变动</th><th>年初至今</th><th>对A股传导</th></tr></thead>
+      <tbody>
+        <tr><td class="name">美元兑人民币</td><td>6.7123</td><td class="up">+0.03%</td><td class="down">-3.93%</td><td style="text-align:left">人民币升值，利于外资回流与风险偏好</td></tr>
+        <tr><td class="name">10年期国债收益率</td><td colspan="3">本时段数据源未覆盖</td><td style="text-align:left">—</td></tr>
+        <tr><td class="name">黄金 / 原油</td><td colspan="3">本时段数据源未覆盖</td><td style="text-align:left">—</td></tr>
+      </tbody>
+    </table>
+    <div class="src">汇率数据时间：2026-12-17 15:28。数据缺失项如实标注，未做推测填充。</div>
+  </section>
+
+  <section>
+    <h2><span class="no">8</span>券商观点与次日关注清单</h2>
+    <div class="lead">机构对跨年行情方向存在分歧，聚焦"成长能否延续"与"追高赔率是否充足"两大核心矛盾。</div>
+    <h3>机构分歧</h3>
+    <p><b>偏谨慎（中信证券）：</b>当前追高赔率不足，建议等待海外压力测试落地，以质量与类红利为底仓跨年。<b>偏积极（方正证券）：</b>跨年行情仍有上涨空间，中小成长风格修复更明确。分歧本质在于对成长风格持续性的判断。</p>
+    <h3>次日核心关注</h3>
+    <ul class="watch">
+      <li><b>3600 点关口：</b>上证能否守住整数关口，跌破 3612 今日低点视为走弱信号。</li>
+      <li><b>科技主线承接：</b>通信/CPO/机器人能否放量延续，还是演绎"一日游"高开低走。</li>
+      <li><b>量能变化：</b>成交额能否止住缩量（今日 1.35 万亿，缩 503 亿），放量是方向确认前提。</li>
+      <li><b>高标风向：</b>二六三、国光电器等高位股是否炸板——退潮的典型信号。</li>
+      <li><b>资金高低切换：</b>半导体、存储器资金流出是否延续，消费电子流入能否持续。</li>
+      <li><b>外围映射：</b>隔夜美股芯片股走势及中美芯片相关消息的后续影响。</li>
+    </ul>
+    <div class="risk">风险提示：以上关注要点为观察维度而非操作指令。在方向确认前，控制仓位、避免追高一致预期是首要纪律；若关键支撑破位应及时降低风险敞口。</div>
+  </section>
+
+  <footer>
+    <p><b>免责声明</b>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。</p>
+    <p style="margin-top:8px">本报告数据来源为综合公开市场数据，截至 2026-12-17 收盘；部分指标因数据源限制未覆盖已如实标注。报告不构成任何买卖邀约。</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var red='#dc2626', green='#16a34a', accent='#1e40af';
+  function mk(id,opt){ var el=document.getElementById(id); if(!el||typeof echarts==='undefined') return; echarts.init(el).setOption(opt); }
+  window.addEventListener('resize',function(){
+    ['chart1','chart2','chart3','chart4'].forEach(function(id){
+      var el=document.getElementById(id); if(el&&echarts.getInstanceByDom(el)){ echarts.getInstanceByDom(el).resize(); }
+    });
+  });
+
+  mk('chart1',{
+    title:{text:'主要指数涨跌幅（%）',left:'center',textStyle:{fontSize:14,color:'#334155'}},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:'{b}: {c}%'},
+    grid:{left:78,right:40,top:44,bottom:24},
+    xAxis:{type:'value',axisLabel:{formatter:'{value}%'},splitLine:{lineStyle:{color:'#eef2f7'}}},
+    yAxis:{type:'category',data:['中证500','科创50','上证50','上证指数','沪深300','深证成指','中证1000','北证50','创业板指'],axisLabel:{fontSize:12,color:'#475569'}},
+    series:[{
+      type:'bar',barWidth:'60%',
+      label:{show:true,position:'right',formatter:'{c}%',fontSize:11},
+      data:[
+        {value:-0.39,itemStyle:{color:green}},
+        {value:-0.27,itemStyle:{color:green}},
+        {value:-0.19,itemStyle:{color:green}},
+        {value:-0.17,itemStyle:{color:green}},
+        {value:-0.07,itemStyle:{color:green}},
+        {value:0.07,itemStyle:{color:red}},
+        {value:0.17,itemStyle:{color:red}},
+        {value:0.19,itemStyle:{color:red}},
+        {value:0.31,itemStyle:{color:red}}
+      ]
+    }]
+  });
+
+  mk('chart2',{
+    title:{text:'涨跌家数',left:'center',textStyle:{fontSize:13,color:'#334155'}},
+    tooltip:{trigger:'axis'},
+    grid:{left:50,right:24,top:42,bottom:24},
+    xAxis:{type:'category',data:['上涨','下跌']},
+    yAxis:{type:'value',name:'只'},
+    series:[{
+      type:'bar',barWidth:'46%',
+      label:{show:true,position:'top',fontSize:12},
+      data:[
+        {value:2726,itemStyle:{color:red}},
+        {value:2615,itemStyle:{color:green}}
+      ]
+    }]
+  });
+
+  mk('chart3',{
+    title:{text:'涨停 / 跌停家数',left:'center',textStyle:{fontSize:13,color:'#334155'}},
+    tooltip:{trigger:'axis'},
+    grid:{left:50,right:24,top:42,bottom:24},
+    xAxis:{type:'category',data:['涨停','跌停']},
+    yAxis:{type:'value',name:'只'},
+    series:[{
+      type:'bar',barWidth:'46%',
+      label:{show:true,position:'top',fontSize:12},
+      data:[
+        {value:50,itemStyle:{color:red}},
+        {value:24,itemStyle:{color:green}}
+      ]
+    }]
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日盘面速览 · 2026-12-18</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#ffffff; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb;
+    --red:#dc2626; --red-bg:#fef2f2; --green:#16a34a; --green-bg:#f0fdf4;
+    --accent:#1e40af; --accent-bg:#eff6ff; --amber:#d97706; --amber-bg:#fffbeb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5;padding:22px 16px 40px;}
+  .wrap{max-width:1080px;margin:0 auto;}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-bottom:14px;border-bottom:2px solid var(--accent);}
+  header h1{font-size:23px;color:var(--accent);letter-spacing:.5px;}
+  header .date{font-size:14px;color:var(--sub);}
+  .badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:13px;font-weight:600;}
+  .badge.diverge{background:var(--amber-bg);color:var(--amber);border:1px solid #fcd34d;}
+
+  .tldr{margin:16px 0 20px;background:var(--accent-bg);border-left:4px solid var(--accent);padding:13px 16px;border-radius:0 8px 8px 0;font-size:15px;}
+  .tldr b{color:var(--accent);}
+
+  .sec-title{font-size:15px;font-weight:700;color:var(--accent);margin:22px 0 12px;display:flex;align-items:center;gap:8px;}
+  .sec-title::before{content:"";width:4px;height:16px;background:var(--accent);border-radius:2px;}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:480px){.grid{grid-template-columns:1fr;}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04);position:relative;overflow:hidden;}
+  .card .label{font-size:13px;color:var(--sub);margin-bottom:8px;}
+  .card .val{font-size:30px;font-weight:800;letter-spacing:.5px;line-height:1.1;}
+  .card .val.up{color:var(--red);} .card .val.down{color:var(--green);} .card .val.neu{color:var(--ink);}
+  .card .unit{font-size:14px;font-weight:600;color:var(--sub);margin-left:3px;}
+  .card .sub{font-size:12px;color:var(--sub);margin-top:7px;}
+  .card .sub .r{color:var(--red);font-weight:600;} .card .sub .g{color:var(--green);font-weight:600;}
+  .card .tag{position:absolute;top:12px;right:12px;font-size:11px;padding:2px 7px;border-radius:5px;background:#f3f4f6;color:var(--sub);}
+  .card.hero{background:linear-gradient(135deg,#ffffff,#f8fafc);border-color:#c7d2fe;}
+  .card.warn .tag{background:var(--amber-bg);color:var(--amber);}
+
+  .charts{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;}
+  @media(max-width:760px){.charts{grid-template-columns:1fr;}}
+  .chartbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+  .chartbox h3{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+  .chartbox .hint{font-size:11px;color:var(--sub);margin-bottom:4px;}
+  .chart{width:100%;height:300px;}
+  #chartBreadth{height:300px;}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;font-size:13px;}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);}
+  th{background:#f8fafc;color:var(--sub);font-weight:600;}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  .up-t{color:var(--red);} .down-t{color:var(--green);}
+
+  .note{background:var(--amber-bg);border:1px solid #fcd34d;border-radius:8px;padding:12px 15px;font-size:13px;color:#92400e;margin:16px 0;}
+  .note b{color:#b45309;}
+
+  footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--sub);line-height:1.7;}
+
+  .qa{display:flex;flex-direction:column;gap:12px;}
+  .qa-item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:15px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .qa-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:7px;}
+  .qa-no{flex-shrink:0;width:27px;height:27px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:800;margin-top:1px;}
+  .qa-q{font-size:15px;font-weight:700;color:var(--accent);line-height:1.45;}
+  .qa-a{font-size:14px;color:var(--ink);line-height:1.75;padding-left:37px;}
+  .qa-a b{color:var(--accent);}
+  .qa-a ul{margin:6px 0 0 18px;padding:0;}
+  .qa-a li{margin:3px 0;}
+  .qa-k{display:inline-block;padding:2px 9px;border-radius:5px;font-size:12px;font-weight:700;background:var(--amber-bg);color:var(--amber);margin-right:6px;}
+  .qa-k.up{background:var(--red-bg);color:var(--red);}
+  .qa-k.down{background:var(--green-bg);color:var(--green);}
+  .qa-verdict{margin-top:8px;padding:7px 12px;background:#f8fafc;border-radius:6px;font-size:13px;color:var(--ink);}
+  .qa-verdict b{color:var(--accent);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>每日盘面速览</h1>
+      <div class="date">2026-12-18（周五）· 收盘数据</div>
+    </div>
+    <span class="badge diverge">指数红盘 · 个股普跌 · 结构分化</span>
+  </header>
+
+  <div class="tldr">
+    <b>一句话定性：</b>上证微涨、深创回落，两市缩量至 1.35 万亿；全市场 <b>1631 涨 / 3726 跌</b>，上涨占比仅 29%，赚钱效应高度局部化（海南自贸低位题材 + 少数高标反包）。
+  </div>
+
+  <div class="sec-title">一、今日五问复盘（核心）</div>
+  <div class="qa">
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">Q1</div><div class="qa-q">今天的赚钱效应，是哪种行为？</div></div>
+      <div class="qa-a">
+        <span class="qa-k up">有 · 局部</span>存在赚钱效应，但高度局部化，由两类行为贡献：
+        <ul>
+          <li><b>低位事件驱动的题材首板 / 补涨（主力贡献）</b>：海南自贸、免税、旅游、航运在政策催化下批量涨停（海南本地股盘中 8 只涨停，凯撒旅业、海汽集团、海南发展、康芝药业 20cm 等）。</li>
+          <li><b>高标的「分歧转一致 / 反包」接力</b>：昨日涨停股今日 59.18% 上涨；国光电器 9天5板（一字），诚邦股份、大连热电、海马汽车昨日收跌、今日反包涨停。</li>
+        </ul>
+        <div class="qa-verdict"><b>对应亏钱效应：</b>科技高位方向（CPO、元件、人形机器人、AI PC）高开低走、领跌两市；市场广度仅 29%（1631 涨 / 3726 跌）。</div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">Q2</div><div class="qa-q">这种赚钱效应属于哪种风格？</div></div>
+      <div class="qa-a">
+        <b>主风格 ＝「低位 + 事件驱动题材」</b>，辅以「个别高标连板反包」。逐项排除：
+        <ul>
+          <li><b>不是趋势</b>：昨日领涨的机器人 / CPO / 端侧AI 趋势主线今日集体退潮。</li>
+          <li><b>不是核心抱团</b>：主力资金整体净流出（通信、计算机领衔流出），无机构抱团型中军放量特征。</li>
+          <li><b>是低位题材</b>：领涨股清一色低位、低价、政策突发催化，属弱市里的局部套利。</li>
+          <li><b>高标连板分散</b>：分布在端侧AI、芯片、电力三个方向，未形成合力——决定其只是局部现象，非主升风格。</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">Q3</div><div class="qa-q">落在哪个方向？持续了几天，还是今天才出现？</div></div>
+      <div class="qa-a">
+        <b>方向：海南自贸港 / 免税 / 旅游酒店 / 机场港口航运</b>（大消费＋区域开放题材）。<br>
+        <span class="qa-k">非今天才出现</span><b>预热约一周 ＋ 今日政策节点加速</b>：上周申万社会服务指数已涨 9.66%（31 个一级行业第一）、旅游及景区 +17.09%、酒店餐饮 +16.65%。
+        <div class="qa-verdict"><b>今日催化：</b>海南自贸港封关运作满一周年 ＋ 国家移民管理局 6 项免签新政（新增 20 国免签入境海南等 4 项今日实施）；同时是资金对昨日科技主线<b>高低切换的第一天</b>。</div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">Q4</div><div class="qa-q">有没有核心领头者？能否带动板块？有无持续性？分歧后有没有重新走强？</div></div>
+      <div class="qa-a">
+        <ul>
+          <li><b>海南方向「群龙无首」</b>：板块性涨停潮，凯撒旅业、海汽集团、海南发展、康芝药业、海马汽车等多股并进，<b>缺绝对高度与辨识度的空间龙头</b>——题材初期特征，也是持续性隐患。</li>
+          <li><b>市场高标分散且独立</b>：国光电器 9天5板（端侧AI，市场总龙头）、诚邦股份 9天5板（芯片）、大连热电 6天4板（电力），与海南主线并非同一条线，尚无「龙头＋中军＋梯队」完整强主线。</li>
+          <li><b>分歧后重新走强：有</b>——诚邦股份（昨-1.50%）、大连热电（昨-3.75%）、海马汽车（昨-1.24%）均分歧次日反包涨停，短线接力资金仍在、情绪未退潮。</li>
+        </ul>
+        <div class="qa-verdict"><b>持续性评级：一般。</b>政策事件驱动＋低位补涨，缺产业趋势型中军承接，量能未放大（两市 1.35 万亿、缩量约 48 亿）、主力净流出；短线有 1–3 天惯性，能否走成新主线存疑。</div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">Q5</div><div class="qa-q">明天用什么现象来验证今天的判断？</div></div>
+      <div class="qa-a">
+        五个可证伪的观察点：
+        <ul>
+          <li><b>海南方向晋级率</b>：今日涨停的海南股明日几只能连板、谁先打出 2 板高度。大面积低开/炸板 → 一日游脉冲；走出 2–3 只连板＋中军放量 → 新主线确认。</li>
+          <li><b>高低切是否成立</b>：今日领跌的 CPO / 元件 / 人形机器人明日止跌反抽还是续跌。科技直接修复、海南回落 → 仅日内套利；科技续跌、海南续强 → 切换成立。</li>
+          <li><b>总龙头能否延续</b>：国光电器（9天5板一字）能否续板/放量换手，诚邦股份、大连热电、海马汽车能否再晋级。<b>总龙头断板且无新龙头卡位 ＝ 退潮信号</b>。</li>
+          <li><b>昨日涨停股溢价</b>：今日 59.18%；明日维持 &gt;50% → 接力健康，降至 30% 以下 → 亏钱效应扩散、进入退潮。</li>
+          <li><b>广度与量能</b>：上涨家数能否自 1631 修复、成交额能否放大量。持续普跌＋缩量 → 赚钱效应难扩散，指数红盘仅是护盘表象。</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sec-title">二、核心指标</div>
+  <div class="grid">
+    <div class="card hero">
+      <span class="tag">上证指数</span>
+      <div class="label">上证指数 · 收盘点位</div>
+      <div class="val up">3619.74</div>
+      <div class="sub"><span class="r">+0.10%（+3.70 点）</span> · 振幅 1.04%</div>
+    </div>
+    <div class="card">
+      <span class="tag">成交</span>
+      <div class="label">A股两市总成交金额</div>
+      <div class="val neu">13,466<span class="unit">亿元</span></div>
+      <div class="sub">较前一交易日 <span class="g">缩量 47.74 亿</span> · 约 1.35 万亿</div>
+    </div>
+    <div class="card">
+      <span class="tag">广度</span>
+      <div class="label">上涨家数</div>
+      <div class="val up">1,631<span class="unit">家</span></div>
+      <div class="sub">占全市场 <span class="r">29%</span> · 平盘 226 家</div>
+    </div>
+    <div class="card">
+      <span class="tag">广度</span>
+      <div class="label">下跌家数</div>
+      <div class="val down">3,726<span class="unit">家</span></div>
+      <div class="sub">停牌 5 家 · 深跌（跌幅&gt;5%）147 家</div>
+    </div>
+    <div class="card">
+      <span class="tag">情绪</span>
+      <div class="label">涨停 / 跌停（不含ST）</div>
+      <div class="val"><span class="up">50</span><span class="unit" style="color:#9ca3af"> / </span><span class="down">20</span></div>
+      <div class="sub">连板 10 只 · 封板未遂 17 股 · 封板率 75%</div>
+    </div>
+    <div class="card">
+      <span class="tag">≥3天</span>
+      <div class="label">连续上涨 / 下跌 3天及以上</div>
+      <div class="val"><span class="up">136</span><span class="unit" style="color:#9ca3af"> / </span><span class="down">1,051</span></div>
+      <div class="sub">连涨≥3天 <span class="r">136 家</span> · 连跌≥3天 <span class="g">1,051 家</span></div>
+    </div>
+  </div>
+
+  <div class="sec-title">三、市场广度可视化</div>
+  <div class="charts">
+    <div class="chartbox">
+      <h3>涨跌幅分布（家数）</h3>
+      <div class="hint">红=上涨区间，绿=下跌区间；全口径涨跌停</div>
+      <div id="chartDist" class="chart"></div>
+    </div>
+    <div class="chartbox">
+      <h3>涨跌家数占比</h3>
+      <div class="hint">上涨 / 下跌 / 平盘</div>
+      <div id="chartBreadth"></div>
+    </div>
+  </div>
+
+  <div class="sec-title">四、情绪与结构速查</div>
+  <table>
+    <thead><tr><th>指标</th><th>数值</th><th>解读</th></tr></thead>
+    <tbody>
+      <tr><td>昨日涨停股今日表现</td><td class="num up-t">59.18% 上涨</td><td>短线接力有溢价，情绪未退潮</td></tr>
+      <tr><td>最高连板高度</td><td class="num">9 天 5 板</td><td>国光电器（端侧AI）、诚邦股份（芯片）</td></tr>
+      <tr><td>分歧后走强</td><td class="num up-t">3 只反包涨停</td><td>诚邦股份 / 大连热电 / 海马汽车</td></tr>
+      <tr><td>领涨方向</td><td class="num up-t">海南自贸/免税/旅游</td><td>政策催化，低位事件驱动</td></tr>
+      <tr><td>领跌方向</td><td class="num down-t">CPO/元件/人形机器人</td><td>科技高位高开低走</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>关于「连续涨/跌天数」：</b>口径已更新为<b>「3 天及以上」</b>（含第 3 天，即 ≥3）。今日连涨≥3天 <b>136 家</b>、连跌≥3天 <b>1,051 家</b>，数据源为通达信条件选股（tdx_screener）。<b>拆解验证</b>：连涨恰好3天 73 家 + 连涨≥4天 63 家 = 136；连跌恰好3天 446 家 + 连跌≥4天 605 家 = 1,051，两档加总与"及以上"总数完全吻合，口径自洽。<b>措辞敏感性</b>：上涨用「连涨3天及以上」、下跌用「连跌3天以上」再叠加「连跌3天」；带"的股票"等后缀会被 NLP 误解析，取数须用标准短语。
+  </div>
+
+  <footer>
+    数据来源：综合公开市场数据，时点 2026-12-18 收盘。涨停家数采用「不含ST股」口径（50 家）；涨跌幅分布为全口径（含ST，涨停 57 / 跌停 22）；连续涨/跌天数采用「3天及以上」口径（连涨 136 家 / 连跌 1,051 家，通达信选股）。<br>
+    以上分析基于公开数据，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力独立判断。过往表现不预示未来收益。
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var dist = [
+    {name:'跌停', value:22, c:'#16a34a'},
+    {name:'-7%以下', value:45, c:'#4ade80'},
+    {name:'-7~-5%', value:82, c:'#86efac'},
+    {name:'-5~-2%', value:1026, c:'#bbf7d0'},
+    {name:'-2~0%', value:2551, c:'#dcfce7'},
+    {name:'平盘', value:226, c:'#9ca3af'},
+    {name:'0~+2%', value:1255, c:'#fee2e2'},
+    {name:'+2~5%', value:242, c:'#fca5a5'},
+    {name:'+5~7%', value:49, c:'#f87171'},
+    {name:'+7%以上', value:28, c:'#ef4444'},
+    {name:'涨停', value:57, c:'#dc2626'}
+  ];
+  echarts.init(document.getElementById('chartDist')).setOption({
+    tooltip:{trigger:'axis', axisPointer:{type:'shadow'}},
+    grid:{left:52,right:16,top:16,bottom:64},
+    xAxis:{type:'category', data:dist.map(function(d){return d.name;}), axisLabel:{interval:0,rotate:38,fontSize:11}},
+    yAxis:{type:'value', name:'家数'},
+    series:[{
+      type:'bar',
+      data:dist.map(function(d){return {value:d.value, itemStyle:{color:d.c}};}),
+      barMaxWidth:34,
+      label:{show:true,position:'top',fontSize:10,color:'#6b7280'}
+    }]
+  });
+
+  echarts.init(document.getElementById('chartBreadth')).setOption({
+    tooltip:{trigger:'item', formatter:'{b}: {c} 家 ({d}%)'},
+    legend:{bottom:0, textStyle:{fontSize:12}},
+    series:[{
+      type:'pie', radius:['42%','68%'], center:['50%','44%'],
+      label:{formatter:'{b}\n{d}%',fontSize:12},
+      data:[
+        {name:'上涨', value:1631, itemStyle:{color:'#dc2626'}},
+        {name:'下跌', value:3726, itemStyle:{color:'#16a34a'}},
+        {name:'平盘', value:226, itemStyle:{color:'#9ca3af'}}
+      ]
+    }]
+  });
+})();
+</script>
+</body>
+</html>
