@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日盘面速览 · 2026-12-28</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#ffffff; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb;
+    --red:#dc2626; --red-bg:#fef2f2; --green:#16a34a; --green-bg:#f0fdf4;
+    --accent:#1e40af; --accent-bg:#eff6ff; --amber:#d97706; --amber-bg:#fffbeb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5;padding:22px 16px 40px;}
+  .wrap{max-width:1080px;margin:0 auto;}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-bottom:14px;border-bottom:2px solid var(--accent);}
+  header h1{font-size:23px;color:var(--accent);letter-spacing:.5px;}
+  header .date{font-size:14px;color:var(--sub);}
+  .badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:13px;font-weight:600;background:var(--red-bg);color:var(--red);border:1px solid #fecaca;}
+
+  .tldr{margin:16px 0 20px;background:var(--accent-bg);border-left:4px solid var(--accent);padding:13px 16px;border-radius:0 8px 8px 0;font-size:15px;}
+  .tldr b{color:var(--accent);}
+
+  .sec-title{font-size:15px;font-weight:700;color:var(--accent);margin:22px 0 12px;display:flex;align-items:center;gap:8px;}
+  .sec-title::before{content:"";width:4px;height:16px;background:var(--accent);border-radius:2px;}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:480px){.grid{grid-template-columns:1fr;}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04);position:relative;overflow:hidden;}
+  .card .label{font-size:13px;color:var(--sub);margin-bottom:8px;}
+  .card .val{font-size:30px;font-weight:800;letter-spacing:.5px;line-height:1.1;}
+  .card .val.up{color:var(--red);} .card .val.down{color:var(--green);} .card .val.neu{color:var(--ink);}
+  .card .unit{font-size:14px;font-weight:600;color:var(--sub);margin-left:3px;}
+  .card .sub{font-size:12px;color:var(--sub);margin-top:7px;line-height:1.6;}
+  .card .sub .r{color:var(--red);font-weight:600;} .card .sub .g{color:var(--green);font-weight:600;}
+  .card .tag{position:absolute;top:12px;right:12px;font-size:11px;padding:2px 7px;border-radius:5px;background:#f3f4f6;color:var(--sub);}
+  .card.hero{background:linear-gradient(135deg,#ffffff,#f8fafc);border-color:#c7d2fe;}
+
+  .charts{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;}
+  @media(max-width:760px){.charts{grid-template-columns:1fr;}}
+  .chartbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+  .chartbox h3{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+  .chartbox .hint{font-size:11px;color:var(--sub);margin-bottom:4px;}
+  .chart{width:100%;height:300px;}
+  #chartBreadth{height:300px;}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;font-size:13px;}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);}
+  th{background:#f8fafc;color:var(--sub);font-weight:600;}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  .up-t{color:var(--red);} .down-t{color:var(--green);}
+
+  .note{background:var(--amber-bg);border:1px solid #fcd34d;border-radius:8px;padding:12px 15px;font-size:13px;color:#92400e;margin:16px 0;}
+  .note b{color:#b45309;}
+  .verify{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:0 10px 10px 0;padding:13px 16px;font-size:13px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .verify h4{font-size:14px;color:#166534;margin-bottom:6px;}
+  .verify ul{margin:4px 0 0 18px;}
+  .verify li{margin:4px 0;line-height:1.65;}
+
+  footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--sub);line-height:1.7;}
+
+  .qa{display:flex;flex-direction:column;gap:12px;}
+  .qa-item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:15px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .qa-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:7px;}
+  .qa-no{flex-shrink:0;width:27px;height:27px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:800;margin-top:1px;}
+  .qa-q{font-size:15px;font-weight:700;color:var(--accent);line-height:1.45;}
+  .qa-a{font-size:14px;color:var(--ink);line-height:1.75;padding-left:37px;}
+  .qa-a b{color:var(--accent);}
+  .qa-a ul{margin:6px 0 0 18px;padding:0;}
+  .qa-a li{margin:3px 0;}
+  .qa-k{display:inline-block;padding:2px 9px;border-radius:5px;font-size:12px;font-weight:700;background:var(--amber-bg);color:var(--amber);margin-right:6px;}
+  .qa-k.up{background:var(--red-bg);color:var(--red);}
+  .qa-k.down{background:var(--green-bg);color:var(--green);}
+  .qa-verdict{margin-top:8px;padding:7px 12px;background:#f8fafc;border-radius:6px;font-size:13px;color:var(--ink);}
+  .qa-verdict b{color:var(--accent);}
+
+  .factbox{background:var(--card);border:1px solid var(--line);border-left:4px solid #0891b2;border-radius:0 10px 10px 0;padding:13px 16px;font-size:13px;margin-top:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .factbox h4{font-size:14px;color:#0e7490;margin-bottom:6px;}
+  .factbox ul{margin:4px 0 0 18px;}
+  .factbox li{margin:4px 0;line-height:1.65;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>每日盘面速览</h1>
+      <div class="date">2026-12-28（周一）· 收盘数据</div>
+    </div>
+    <span class="badge">缩量修复 · 涨停 44 / 跌停 46（不含ST）· 光纤光缆领涨</span>
+  </header>
+
+  <div class="tldr">
+    <b>一句话定性：</b>三大指数窄幅分化，上证 <b>3553.67（−0.11%）</b>，沪深两市成交 <b>11,346.11 亿元</b>（较昨缩量 918.86 亿）；<b>2,030 涨 / 3,354 跌</b>，涨停 <b>44 家</b>、跌停 <b>46 家</b>（均不含ST），封板率 <b>73.3%</b>，昨日涨停股今日 <b>66.67%</b> 上涨、平均 <b>+1.89%</b>。整体仍是<b>缩量普跌，但短线赚钱效应明显修复</b>：局部赚钱集中在<b>光纤光缆／光通信产业链的产业数据驱动＋批量首板</b>，以及工业母机、电池的低位扩散；亏钱集中在贵金属、地产链、教育、水产与前高标断板。
+  </div>
+
+  <div class="sec-title">一、今日五问复盘（核心）</div>
+  <div class="qa">
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">Q1</div><div class="qa-q">今天的赚钱效应，是哪种行为？</div></div>
+      <div class="qa-a">
+        <span class="qa-k up">整体普跌 · 局部修复型赚钱效应</span>下跌仍多于上涨（3,354 跌 / 2,030 涨），但相比 12-25 明显改善：涨停 24→44 家、跌停 66→46 家、封板率 61.5%→73.3%、昨涨停溢价 33.87%→66.67%（16/24 上涨，平均 +1.89%，其中 6 只再涨停、3 只跌停）。可验证的赚钱行为有三类：
+        <ul>
+          <li><b>产业利润数据催化的低位首板扩散（最主要）</b>：光纤光缆／光通信链长进光子（688635）20% 涨停，通鼎互联（002491）、永鼎股份（600105）、浙江众成（002522）、法尔胜（000890）10% 涨停；光纤概念主力净流入 <b>+26.66 亿</b>、光通信模块 <b>+21.06 亿</b>、F5G <b>+8.36 亿</b>，通信线缆及配套行业 +5.13%（主力 +17.73 亿）。催化为国家统计局 12-27 公布的 1—11 月工业企业利润数据：光纤制造、光缆制造利润分别增长 6.6 倍、1.7 倍。</li>
+          <li><b>工业母机／通用设备与玻纤低位批量首板</b>：机床工具 +2.56%（主力 +5.59 亿），秦川机床（000837）、日发精机（002520）、兰石重装（603169）、锡装股份（001332）、泰坦股份（003036）、申科股份（002633）等涨停；玻纤制造 +3.04%（主力 +3.73 亿），山东玻纤（605006）、宏和科技（603256）涨停。</li>
+          <li><b>电池／固态电池与少数连板晋级</b>：时代万恒（600241）、滨海能源（000695）、石大胜华（603026）涨停（前 11 月锂离子电池出口额首次突破千亿美元，格隆汇 12-28）；连板 6 只中，天融信（002212）晋级 3 板，浙江东方（600120）、华宏科技（002645）、梅雁吉祥（600868）、安妮股份（002235）、榕基软件（002474）晋级 2 板。</li>
+        </ul>
+        <div class="qa-verdict"><b>对应亏钱效应：</b>①贵金属——现货黄金失守 3600 美元，西部黄金（601069）−5.09%，招金黄金跌超 5%；②地产链——首开股份（600376）、绿地控股（600606）、荣盛发展（002146）、深深房A 跌停；③教育——中公教育（002607）一字跌停 −9.80%；④水产养殖——好当家（600467）−10.03%、东方海洋（002086）、百洋股份跌停；⑤前高标断板补跌——爱丽家居（603221）3 板后 −10.02%、大庆华科（000985）2 板后 −9.97%、恒宝股份（002104）3 板后 −7.30%、广东鸿图（002101）4 板后 −2.91%；⑥科创50 −1.83%，GPU、精准医疗、eSIM、智能穿戴走弱。</div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">Q2</div><div class="qa-q">这种赚钱效应属于哪种风格，是趋势、连板、低位、还是核心抱团等等？</div></div>
+      <div class="qa-a">
+        <b>主风格 ＝「退潮后的低位板块修复 ＋ 产业数据驱动的批量首板扩散」</b>，属修复而非主升。逐项排除：
+        <ul>
+          <li><b>不是连板接力主导</b>：44 家涨停中首板 38 只（86.4%），连板仅 6 只，最高标天融信 3 板；5 只 2 板分散在多元金融、环境治理、电力、造纸、IT 服务，未形成单一主线的连板梯队；且上周高标（爱丽家居、恒宝股份、大庆华科、广东鸿图）集体断板走弱，说明接力情绪尚未恢复。</li>
+          <li><b>不是核心抱团</b>：天融信虽晋级 3 板（9 天 5 板），但板块内启明星辰（002439）仅 +1.09%、格尔软件（603232）+3.57%，未再现 12-25 的批量涨停共振；广东鸿图断板后汽零链无跟风，属个股独立行为。</li>
+          <li><b>不是低位防御</b>：上一交易日的护盘主线回落——工商银行（601398）−0.67%、中国人保（601319）−1.07%，贵金属大跌；资金转向有可验证利润／出口数据支撑的科技制造方向。</li>
+          <li><b>符合「低位板块级修复＋首板扩散」</b>：光通信此前经历多日调整，今日在行业利润数据催化下出现板块级反包（中际旭创 +2.01%、新易盛 +0.91% 止血，长飞光纤 +7.59%、亨通光电 +4.61%）；创业板指 +0.23% 强于上证50 −0.10%、上证 −0.11%，但科创50 −1.83% 明显分化，故不是全面趋势，而是结构性超跌修复。</li>
+        </ul>
+        <div class="qa-verdict"><b>定性：</b>与 12-25「防御抱团＋点状事件首板」相比，风格切向<b>产业数据驱动的低位首板扩散</b>；但连板高度仅 3 板、成交继续缩量，仍属<b>退潮后的修复首日</b>，尚不能定性为新一轮主升。</div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">Q3</div><div class="qa-q">这种赚钱效应，落在哪个方向？这个方向持续了几天，还是今天才出现？</div></div>
+      <div class="qa-a">
+        主方向是<b>光纤光缆／光通信（含算力配套的铜缆高速连接、CPO、玻纤电子布）</b>，<b>板块级涨停潮为今天才出现（第 1 天）</b>：
+        <ul>
+          <li><b>时间轴</b>：12-22／12-23 算力硬件连续杀跌（中际旭创 −9.91%、新易盛 −11.06%）→ 12-25 光模块继续下跌（中际旭创 −4.20%）→ 12-27 国家统计局公布 1—11 月工业企业利润，光纤制造／光缆制造利润增长 6.6 倍／1.7 倍、电子行业利润同比 +1.0 倍 → <b>12-28 首次板块级反包</b>，长进光子 20% 涨停、通鼎互联／永鼎股份／浙江众成／法尔胜封板，中际旭创 +2.01%、新易盛 +0.91%。产业逻辑并非今日才出现，但<b>板块级资金共识今天才形成</b>。</li>
+          <li><b>同步扩散方向（同为今日第 1 天集中）</b>：工业母机／机床工具（秦川机床、日发精机涨停）、电池／固态电池（3 只涨停，格隆汇援引前 11 月锂离子电池出口额首次突破千亿美元）、玻纤（山东玻纤、宏和科技涨停）。</li>
+          <li><b>延续但走弱的方向</b>：网安／软件为 12-25 启动后的第 2 天（天融信 3 板、榕基软件 2 板，但梯队未扩散）；稀土永磁第 2 天明显降温（盛和资源 +4.41% 未封板、北方稀土 +0.47%、中国稀土 −0.51%）；银行保险连续多日防御后今日回吐。</li>
+        </ul>
+        <div class="qa-verdict"><b>持续性结论：</b>今日最强方向<b>只有 1 天历史</b>，属于「前期调整充分＋新公布产业数据」触发的首次板块级修复；12-25 的稀土反制已验证为脉冲，网安软件仅剩龙头独进。方向的持续性取决于明日是否出现连板晋级与资金连续净流入。</div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">Q4</div><div class="qa-q">这个方向有没有核心领头者？它有没有能带动板块，有没有持续性？分歧后，有没有重新走强？</div></div>
+      <div class="qa-a">
+        <ul>
+          <li><b>弹性标杆：长进光子（688635）20% 涨停</b>——科创板 20CM 当日最大涨幅，代表资金对光通信链的高弹性定价；<b>主板封板核心：通鼎互联（002491）</b>——9:19 快速涨停，证券时报报道发稿时封单超 80 万手；永鼎股份（600105）、浙江众成（002522）、法尔胜（000890）同步封板。</li>
+          <li><b>板块带动明确</b>：光纤概念 +1.93%（主力 +26.66 亿）、光通信模块 +1.06%（主力 +21.06 亿）、F5G +1.29%（主力 +8.36 亿），通信线缆及配套 +5.13% 居细分行业首位；行业龙头长飞光纤（601869）盘中涨停后炸板、收 +7.59%，亨通光电（600487）+4.61%，天邑股份、远东股份、长盈通、通光线缆、仕佳光子冲高。</li>
+          <li><b>分歧后重新走强：有实证，但仍只 1 天</b>：光通信链 12-22 至 12-25 连续调整，今日在行业利润数据落地后集体反包，且中际旭创／新易盛止跌；但全部涨停均为首板、<b>尚无连板梯队</b>，且龙头长飞光纤炸板未封，仍属「超跌修复」而非「确认主升」。</li>
+          <li><b>次线龙头</b>：天融信（002212）3 连板（9 天 5 板），是唯一 3 板高标，但板块带动较 12-25 显著减弱；广东鸿图（002101）4 板后 −2.91%，机器人／汽零链已无领头者。</li>
+        </ul>
+        <div class="qa-verdict"><b>持续性评级：</b>光纤／光通信<b>中等偏上</b>（有可验证产业利润数据＋主力大额净流入＋多股封板，但缺连板高度、龙头炸板，待明日晋级确认）；天融信<b>个股独立延续</b>；稀土／机器人链<b>偏弱</b>。以上为分析判断，可被下一交易日走势证伪。</div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">Q5</div><div class="qa-q">明天用什么现象来验证我今天的判断？</div></div>
+      <div class="qa-a">
+        下一交易日（2026-12-29，周二）七个可证伪的观察点（验证「修复延续 vs 一日游反抽」）：
+        <ul>
+          <li><b>① 整体溢价与跌停</b>：今日昨涨停溢价 66.67%（平均 +1.89%）、跌停 46 家。若明日溢价仍 ≥50% 且跌停 ≤35 家 → 修复延续；若回落至 &lt;45% 或跌停 &gt;60 家 → 今日属一日游反抽。</li>
+          <li><b>② 光通信晋级与承接</b>：通鼎互联（002491）、永鼎股份（600105）、长进光子（688635）能否出现 ≥2 只连板或新增 ≥3 只涨停；龙头长飞光纤（601869）能否收复今日炸板高点并站稳。若首板批量低开且长飞走弱 → 数据驱动脉冲。</li>
+          <li><b>③ 主力资金连续性</b>：光纤概念（今日 +26.66 亿）、光通信模块（+21.06 亿）能否连续两日保持净流入且单日 ≥10 亿；若转净流出 → 抄底资金一日兑现。</li>
+          <li><b>④ 扩散方向能否出高度</b>：工业母机（秦川机床 000837、日发精机 002520）与电池（时代万恒 600241、滨海能源 000695、石大胜华 603026）能否出现 2 板或板块新增涨停；若全部断板 → 归类为低位轮动补涨。</li>
+          <li><b>⑤ 连板高度与旧高标风险</b>：天融信（002212）能否晋级 4 板；爱丽家居（603221）、恒宝股份（002104）、广东鸿图（002101）是否继续补跌。若旧高标继续跌停，说明高标出清未完成。</li>
+          <li><b>⑥ 指数与风格</b>：上证 3553.67 仍在 3600 下方；创业板指 +0.23% 能否继续强于上证50 −0.10%，科创50 −1.83% 能否止跌。若科创50 续跌超 1% 且银行保险回补 → 重回防御。</li>
+          <li><b>⑦ 量能</b>：沪深 11,346.11 亿（缩量 918.86 亿）。若放量至 ≥1.25 万亿且由光通信／科技带动 → 增量回流；若再缩至 1.1 万亿以下 → 存量博弈、板块轮动加速。</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="verify">
+    <h4>附：上一交易日（12-25）判断的验证结果 —「明日验证信号」闭环</h4>
+    <ul>
+      <li><b>① 整体溢价与跌停收敛：</b>溢价 33.87% → <b>66.67%</b>（平均 −1.43% → +1.89%），跌停 66 → 46 家 → <b>触发「退潮修复」条件（超预期反向兑现）</b>。</li>
+      <li><b>② 网安／软件晋级率：</b>天融信晋级 3 板、榕基软件晋级 2 板，但启明星辰 +1.09%、格尔软件 +3.57% 未封板，未出现 ≥3 只连板 → <b>部分兑现</b>（龙头成立、梯队未成立）。</li>
+      <li><b>③ 稀土梯队扩散：</b>盛和资源 +4.41% 未 2 板、北方稀土 +0.47%、中国稀土 −0.51%，无新增涨停 → <b>「反制逻辑脉冲」判据兑现</b>。</li>
+      <li><b>④ 广东鸿图 4 板后走势：</b>12-28 收 −2.91%，断板未跌停但汽零链无跟风 → <b>「纯高标抱团、带动失效」应验</b>。</li>
+      <li><b>⑤ 机器人链反包：</b>绿的谐波 −0.47%、震裕科技 +0.66%、拓普集团 −3.81%、三花智控 −3.28%，均未收复 12-24 收盘价（333.60 / 120.25 / 53.55 / 36.04 元）→ <b>12-24「产业主升」正式证伪，兑现</b>。</li>
+      <li><b>⑥ 指数与风格：</b>上证 3553.67 仍低于 3600，科创50 −1.83% 弱于上证50 −0.10%，但创业板指 +0.23% 逆势 → <b>部分兑现</b>（防御未退场，成长出现局部修复）。</li>
+      <li><b>⑦ 量能：</b>沪深 12,265.0 → 11,346.11 亿（缩 918.86 亿，跌破 1.2 万亿）→ <b>「存量进一步收缩」兑现</b>。</li>
+      <li><b>结论：</b>12-25 七项信号中 4 项兑现退潮／脉冲、2 项部分兑现、1 项反向修复；据此将市场状态由「退潮延续」调整为<b>「退潮后缩量修复首日，主线切换至光通信」</b>。</li>
+    </ul>
+  </div>
+
+  <div class="factbox">
+    <h4>事实与判断区分（按可验证性标注）</h4>
+    <ul>
+      <li><b>可验证事实（行情接口数值与公开报道）：</b>指数点位与涨跌幅、沪深成交额、涨跌家数与涨跌幅分布、涨停／跌停／炸板家数、连板梯队、连涨连跌天数、个股涨跌幅、板块涨跌幅与主力净额、昨涨停股溢价率；国家统计局 12-27 公布的 1—11 月规模以上工业企业利润（光纤制造 +6.6 倍、光缆制造 +1.7 倍、电子行业 +1.0 倍）、前 11 月锂离子电池出口额首次突破千亿美元、现货黄金失守 3600 美元等均出自公开报道（见 MLA 来源）。</li>
+      <li><b>分析判断（可被下一交易日走势证伪）：</b>Q1 的赚钱行为主次归类、Q2 的风格判定、Q3 的「第 1 天／持续／降温」定性、Q4 的领头者辨识与持续性评级、Q5 的全部验证信号，以及摘要中的「缩量修复」定性。</li>
+      <li><b>数据分歧已标注：</b>涨停／跌停按「不含ST」口径为 44／46（东财涨停池），界面新闻收评记为 53 涨停／60 跌停，格隆汇称全市场超 3300 股下跌；沪深成交 11,346.11 亿（缩 918.86 亿），含北交所 11,412.36 亿，与格隆汇 11,411 亿（缩 939 亿）为统计范围差异。全 A 涨跌家数 2,030／3,354 与界面 2,030／3,355 差 1 只，属停牌／样本边界差异。</li>
+    </ul>
+  </div>
+
+  <div class="sec-title">二、核心指标</div>
+  <div class="grid">
+    <div class="card hero">
+      <span class="tag">上证指数</span>
+      <div class="label">上证指数 · 收盘点位</div>
+      <div class="val down">3553.67</div>
+      <div class="sub"><span class="g">−0.11%（−4.07 点）</span>，仍在 3600 下方<br>深成指 10274.88 <span class="g">−0.34%</span> · 创业板 2194.40 <span class="r">+0.23%</span> · 科创50 <span class="g">−1.83%</span></div>
+    </div>
+    <div class="card">
+      <span class="tag">成交</span>
+      <div class="label">A股两市总成交金额</div>
+      <div class="val neu">11,346.11<span class="unit">亿元</span></div>
+      <div class="sub">较前一交易日 <span class="g">缩量 918.86 亿</span>（−7.5%）· 约 1.13 万亿<br>沪市 5,205.28 亿 · 深市 6,140.83 亿（含北交所 11,412.36 亿）</div>
+    </div>
+    <div class="card">
+      <span class="tag">广度</span>
+      <div class="label">上涨家数</div>
+      <div class="val up">2,030<span class="unit">家</span></div>
+      <div class="sub">占全市场 <span class="r">36.4%</span> · 平盘 200 家<br>较上一交易日 734 家回升 +1,296 家</div>
+    </div>
+    <div class="card">
+      <span class="tag">广度</span>
+      <div class="label">下跌家数</div>
+      <div class="val down">3,354<span class="unit">家</span></div>
+      <div class="sub">占全市场 <span class="g">60.1%</span><br>−5% 以下 196 家（含跌停区 56 家）</div>
+    </div>
+    <div class="card">
+      <span class="tag">情绪</span>
+      <div class="label">涨停 / 跌停（不含ST）</div>
+      <div class="val"><span class="up">44</span><span class="unit" style="color:#9ca3af"> / </span><span class="down">46</span></div>
+      <div class="sub">连板 6 只（3板1、2板5）· 炸板 16 只<br>封板率 73.3%（自算）· 昨涨停今日 66.67% 上涨</div>
+    </div>
+    <div class="card">
+      <span class="tag">≥3天</span>
+      <div class="label">连续上涨 / 下跌 3天及以上</div>
+      <div class="val"><span class="up">157</span><span class="unit" style="color:#9ca3af"> / </span><span class="down">1,088</span></div>
+      <div class="sub">连涨≥3天 <span class="r">157 家</span>（非ST 151）· 连跌≥3天 <span class="g">1,088 家</span>（非ST 1,045）· 自算</div>
+    </div>
+  </div>
+
+  <div class="sec-title">三、市场广度可视化</div>
+  <div class="charts">
+    <div class="chartbox">
+      <h3>涨跌幅分布（家数）</h3>
+      <div class="hint">红=上涨区间，绿=下跌区间；全口径（含ST、含北交所，共 5,584 只）</div>
+      <div id="chartDist" class="chart"></div>
+    </div>
+    <div class="chartbox">
+      <h3>涨跌家数占比</h3>
+      <div class="hint">上涨 / 下跌 / 平盘</div>
+      <div id="chartBreadth"></div>
+    </div>
+  </div>
+
+  <div class="sec-title">四、情绪与结构速查</div>
+  <table>
+    <thead><tr><th>指标</th><th>数值</th><th>解读</th></tr></thead>
+    <tbody>
+      <tr><td>昨日涨停股今日表现</td><td class="num up-t">66.67% 上涨</td><td>16/24 上涨，平均 +1.89%，6 只再涨停 / 3 只跌停；较 12-25 的 33.87% 大幅修复</td></tr>
+      <tr><td>最高连板</td><td class="num">3 连板（封住）</td><td>天融信（002212，软件开发，9 天 5 板）；2 板 5 只</td></tr>
+      <tr><td>涨停结构</td><td class="num">首板 38 / 连板 6</td><td>首板占 86.4%，连板仅 13.6%；涨停 24→44、封板率 61.5%→73.3%</td></tr>
+      <tr><td>涨停行业分布（44 家，不含ST）</td><td class="num">通用设备 4 / 专用设备 4</td><td>电池 3、通信设备 3、塑料 2、消费电子 2、电力 2、IT服务Ⅱ 2、电子化学 2 等</td></tr>
+      <tr><td>领涨细分行业（收盘）</td><td class="num up-t">通信线缆及配套 +5.13%</td><td>种子 +3.08%、玻纤制造 +3.04%、纺织服装设备 +2.58%、机床工具 +2.56%、玻璃玻纤 +2.16%</td></tr>
+      <tr><td>主力净流入（细分行业／概念）</td><td class="num up-t">光纤概念 +26.66 亿</td><td>通信线缆及配套 +17.73 亿、光通信模块 +21.06 亿、磁悬浮 +9.32 亿、F5G +8.36 亿、机床工具 +5.59 亿</td></tr>
+      <tr><td>领跌方向（公开收评）</td><td class="num down-t">贵金属 / 教育 / 地产</td><td>水产养殖、GPU、精准医疗、eSIM、智能穿戴走弱；科创50 −1.83%</td></tr>
+      <tr><td>跌停结构（46 家，不含ST）</td><td class="num down-t">地产链 / 水产 / 教育</td><td>首开股份、绿地控股、荣盛发展、深深房A；好当家、东方海洋、百洋股份；中公教育一字跌停</td></tr>
+      <tr><td>12-25 主线核心股今日表现</td><td class="num">多数降温</td><td>天融信 +10.04%（3板）、盛和资源 +4.41%、北方稀土 +0.47%、中国稀土 −0.51%、广东鸿图 −2.91%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>口径说明：</b>① <b>涨停/跌停</b>采用「不含ST股」口径：涨停 44 家、跌停 46 家（今日涨停池、跌停池内均无ST股）。封板率＝涨停 44 ÷（涨停 44 ＋ 炸板 16）＝ 73.3%，为按涨停池自算。<br>
+    ② <b>连续上涨/下跌 3 天及以上</b>：由新浪全A代码表（5,584 只）＋新浪日K收盘价（截至 12-28，datalen=8）自算，口径为「截至今日收盘连续 ≥3 个交易日收盘上涨/下跌（含第 3 天）」，沪深两市有效样本 5,213 只（全A 5,584 只剔除北交所 360 只、K线缺失 1 只及最后交易日不符的停牌股 10 只）；沪深口径 157／1,088，其中非ST 151／1,045。<br>
+    ③ 涨跌幅分布与涨跌家数为全市场口径（含ST、含北交所，共 5,584 只）；分布中「涨停区(≥9.8%)」含 20cm／30cm 未封板个股，与涨停池口径不同（63 vs 44）。<br>
+    ④ 成交额 11,346.11 亿元为沪深两市口径（沪 5,205.28 亿＋深 6,140.83 亿），含北交所 66.25 亿为 11,412.36 亿元。
+  </div>
+
+  <div class="factbox">
+    <h4>资料来源（MLA 格式，均为公开报道，非一手来源、建议核对原文）</h4>
+    <ul>
+      <li>格隆汇. “A股收评：持续缩量！科创50指数跌1.83%，超3300股下跌，光纤概念、电池板块逆势上涨.” <i>格隆汇</i>, 28 Dec. 2026.</li>
+      <li>界面新闻. “A股收评：沪指跌0.11%，深成指跌0.34%，精准医疗、智能穿戴、贵金属等概念走弱.” <i>界面新闻</i>, 28 Dec. 2026.</li>
+      <li>第一财经. “收盘｜沪指跌0.11%铜缆高速连接概念活跃.” <i>第一财经</i>, 28 Dec. 2026.</li>
+      <li>中国证券网. “沪指收跌0.11% 光纤概念表现强势.” <i>上海证券报·中国证券网</i>, 28 Dec. 2026.</li>
+      <li>券商中国. “光通信概念股集体反弹，主力资金净流入21.39亿元.” <i>券商中国</i>, 28 Dec. 2026.</li>
+      <li>上海证券报·中国证券网. “光纤龙头，涨停后炸板.” <i>上海证券报·中国证券网</i>, 28 Dec. 2026.</li>
+      <li>证券时报e公司. “002491，急拉涨停！封单超80万手.” <i>证券时报e公司</i>, 28 Dec. 2026.</li>
+      <li>界面新闻. “沪深两市今日成交额合计1.13万亿元，中际旭创成交额居首.” <i>界面新闻</i>, 28 Dec. 2026.</li>
+    </ul>
+  </div>
+
+  <footer>
+    数据来源：综合公开市场数据，时点 2026-12-28 收盘。涨停家数采用「不含ST股」口径（44 家）；涨跌幅分布为全口径（含ST、含北交所，涨停区 63 / 跌停区 56）；连续涨/跌天数为公开日K自算（沪深两市）。板块与个股数据来自公开行情接口。<br>
+    以上分析基于公开数据，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var dist = [
+    {name:'跌停区', value:56, c:'#16a34a'},
+    {name:'-9.8~-7%', value:43, c:'#4ade80'},
+    {name:'-7~-5%', value:97, c:'#86efac'},
+    {name:'-5~-2%', value:855, c:'#bbf7d0'},
+    {name:'-2~0%', value:2303, c:'#dcfce7'},
+    {name:'平盘', value:200, c:'#9ca3af'},
+    {name:'0~+2%', value:1516, c:'#fee2e2'},
+    {name:'+2~5%', value:363, c:'#fca5a5'},
+    {name:'+5~7%', value:57, c:'#f87171'},
+    {name:'+7~9.8%', value:31, c:'#ef4444'},
+    {name:'涨停区', value:63, c:'#dc2626'}
+  ];
+  echarts.init(document.getElementById('chartDist')).setOption({
+    tooltip:{trigger:'axis', axisPointer:{type:'shadow'}},
+    grid:{left:52,right:16,top:16,bottom:64},
+    xAxis:{type:'category', data:dist.map(function(d){return d.name;}), axisLabel:{interval:0,rotate:38,fontSize:11}},
+    yAxis:{type:'value', name:'家数'},
+    series:[{
+      type:'bar',
+      data:dist.map(function(d){return {value:d.value, itemStyle:{color:d.c}};}),
+      barMaxWidth:34,
+      label:{show:true,position:'top',fontSize:10,color:'#6b7280'}
+    }]
+  });
+
+  echarts.init(document.getElementById('chartBreadth')).setOption({
+    tooltip:{trigger:'item', formatter:'{b}: {c} 家 ({d}%)'},
+    legend:{bottom:0, textStyle:{fontSize:12}},
+    series:[{
+      type:'pie', radius:['42%','68%'], center:['50%','44%'],
+      label:{formatter:'{b}\n{d}%',fontSize:12},
+      data:[
+        {name:'上涨', value:2030, itemStyle:{color:'#dc2626'}},
+        {name:'下跌', value:3354, itemStyle:{color:'#16a34a'}},
+        {name:'平盘', value:200, itemStyle:{color:'#9ca3af'}}
+      ]
+    }]
+  });
+})();
+</script>
+</body>
+</html>

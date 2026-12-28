@@ -13,23 +13,128 @@
       "note": "买入≈佣金万2.5+过户费；卖出≈佣金万2.5+印花税0.05%+过户费"
     }
   },
-  "cash": 50000.0,
+  "cash": 49599.49,
   "positions": [],
-  "history": [],
+  "history": [
+    {
+      "id": "T001",
+      "symbol": "300503",
+      "name": "昊志机电",
+      "direction": "人形机器人（关节模组/谐波减速器/六维力传感器核心部件）",
+      "buy_point_type": "A 分歧反包",
+      "buy_date": "2026-12-24",
+      "buy_time": "14:55:06",
+      "buy_price": 61.63,
+      "quantity": 400,
+      "buy_amount": 24652.0,
+      "buy_fee": 7.4,
+      "buy_cost": 24659.4,
+      "stop_loss_price": 58.55,
+      "sell_date": "2026-12-25",
+      "sell_time": "09:53:57",
+      "sell_price": 61.12,
+      "sell_amount": 24448.0,
+      "sell_fee": 19.56,
+      "net_proceeds": 24428.44,
+      "pnl": -230.96,
+      "pnl_pct": -0.94,
+      "status": "closed",
+      "sell_reason": "T+1平开±2%档，09:30–09:45十五分钟未拉升，按规则第五节清仓"
+    },
+    {
+      "id": "T002",
+      "symbol": "002747",
+      "name": "埃斯顿",
+      "direction": "人形机器人/工业机器人（整机+运动控制龙头）",
+      "buy_point_type": "A 分歧反包",
+      "buy_date": "2026-12-24",
+      "buy_time": "14:55:06",
+      "buy_price": 29.17,
+      "quantity": 800,
+      "buy_amount": 23336.0,
+      "buy_fee": 7.0,
+      "buy_cost": 23343.0,
+      "stop_loss_price": 27.71,
+      "sell_date": "2026-12-25",
+      "sell_time": "09:53:57",
+      "sell_price": 28.99,
+      "sell_amount": 23192.0,
+      "sell_fee": 18.55,
+      "net_proceeds": 23173.45,
+      "pnl": -169.55,
+      "pnl_pct": -0.73,
+      "status": "closed",
+      "sell_reason": "T+1平开±2%档，09:30–09:45十五分钟未拉升，按规则第五节清仓"
+    }
+  ],
   "stats": {
-    "trades": 0,
+    "trades": 2,
     "wins": 0,
-    "losses": 0,
-    "realized_pnl": 0.0,
-    "equity": 50000.0,
-    "peak_equity": 50000.0,
-    "max_drawdown_pct": 0.0
+    "losses": 2,
+    "realized_pnl": -400.51,
+    "equity": 49599.49,
+    "peak_equity": 50009.6,
+    "max_drawdown_pct": 0.82
   },
+  "nav_history": [
+    {
+      "date": "2026-12-18",
+      "equity": 50000.0,
+      "nav": 1.0,
+      "cash": 50000.0,
+      "positions_value": 0.0
+    },
+    {
+      "date": "2026-12-21",
+      "equity": 50000.0,
+      "nav": 1.0,
+      "cash": 50000.0,
+      "positions_value": 0.0
+    },
+    {
+      "date": "2026-12-22",
+      "equity": 50000.0,
+      "nav": 1.0,
+      "cash": 50000.0,
+      "positions_value": 0.0
+    },
+    {
+      "date": "2026-12-23",
+      "equity": 50000.0,
+      "nav": 1.0,
+      "cash": 50000.0,
+      "positions_value": 0.0
+    },
+    {
+      "date": "2026-12-24",
+      "equity": 50009.6,
+      "nav": 1.0002,
+      "cash": 1997.6,
+      "positions_value": 48012.0
+    },
+    {
+      "date": "2026-12-25",
+      "equity": 49599.49,
+      "nav": 0.992,
+      "cash": 49599.49,
+      "positions_value": 0.0
+    },
+    {
+      "date": "2026-12-28",
+      "equity": 49599.49,
+      "nav": 0.992,
+      "cash": 49599.49,
+      "positions_value": 0.0
+    }
+  ],
   "closed": false,
   "notes": [
     "2026-12-18 日终结算：空仓(G3龙头闸门未过)，无持仓；cash=50000.00，equity=50000.00，当日净值不变。",
     "2026-12-21 日终结算：空仓(G3龙头闸门未过，依据上一交易日12-18看板)，无持仓；cash=50000.00，equity=50000.00，当日净值不变。",
     "2026-12-22 日终结算：空仓(G3龙头闸门不过，14:35判定+14:48腾讯实时行情复核，主线双3板龙头及梯队全线转弱)，无持仓；cash=50000.00，equity=50000.00，当日净值不变；closed=false。",
-    "2026-12-23 日终结算：空仓(G2方向闸门与G3龙头闸门均不过，且创业板-2.17%不满足买点清单第⑤项；依据12-22看板+14:44腾讯/东财实时行情)，无持仓；cash=50000.00，equity=50000.00，当日净值不变；closed=false。"
+    "2026-12-23 日终结算：空仓(G2方向闸门与G3龙头闸门均不过，且创业板-2.17%不满足买点清单第⑤项；依据12-22看板+14:44腾讯/东财实时行情)，无持仓；cash=50000.00，equity=50000.00，当日净值不变；closed=false。",
+    "2026-12-24 日终结算：买入2只（昊志机电300503 400股@61.63、埃斯顿002747 800股@29.17），持仓市值48012.00，cash=1997.60，equity=50009.60，净值1.0002；closed=false。",
+    "2026-12-25 日终结算：T+1按平开不拉升纪律清仓2笔，实现盈亏-400.51元（-230.96 / -169.55）；cash=49599.49，positions=0，equity=49599.49，净值0.9920；peak_equity=50009.60，max_drawdown_pct=0.82；closed=false。",
+    "2026-12-28 日终结算：空仓（G1情绪闸门不过，跌停46≥涨停44，退潮/冰点未解除），无持仓；cash=49599.49，equity=49599.49，净值0.9920；closed=false。账本按journal.md可验证逐笔记录补齐12-24交易、12-25平仓与nav_history，修正此前账本滞后于日志的状态。"
   ]
 }
