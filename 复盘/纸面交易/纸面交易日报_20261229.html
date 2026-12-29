@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>纸面交易日报 2026-12-29</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--red:#dc2626;--green:#16a34a;--accent:#1e40af}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;padding:20px 14px 44px}
+.wrap{max-width:1020px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:2px solid var(--accent);margin-bottom:16px}
+h1{font-size:22px}
+.meta{color:var(--sub);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card .k{font-size:12px;color:var(--sub)}
+.card .v{font-size:20px;font-weight:700;margin-top:2px}
+.up{color:var(--red)} .down{color:var(--green)}
+h2{font-size:16px;margin:20px 0 8px;padding-left:8px;border-left:4px solid var(--accent)}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:13px;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;word-break:break-word}
+th{background:#f8fafc;color:#374151;font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+.sub{font-size:12px;color:var(--sub);margin:6px 0 0}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:12px;color:var(--sub);font-size:13px}
+.flow{list-style:none}
+.flow li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:13px}
+.flow summary{cursor:pointer}
+.flow .full{margin-top:6px;color:#374151;white-space:pre-wrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+footer{margin-top:22px;color:var(--sub);font-size:12px;border-top:1px solid var(--line);padding-top:10px}
+</style></head><body><div class="wrap">
+<header><div><h1>纸面交易日报 · 2026-12-29</h1><div class="meta">生成时间 2026-12-29 19:47 · 规则 v1.19 · 数据源：ledger.json / candidates_pool.md / journal.md</div></div>
+<div class="meta">只模拟，不动真金，不构成投资建议</div></header>
+<div class="cards"><div class="card"><div class="k">总资产 equity</div><div class="v ">49,599.49</div></div><div class="card"><div class="k">现金 cash</div><div class="v ">49,599.49</div></div><div class="card"><div class="k">净值 nav</div><div class="v down">0.9920</div></div><div class="card"><div class="k">已实现盈亏</div><div class="v down">-400.51</div></div><div class="card"><div class="k">已平仓 / 胜率</div><div class="v ">2 笔 / 0%</div></div><div class="card"><div class="k">最大回撤</div><div class="v ">0.82%</div></div></div>
+
+<h2>一、候选池 · 在池（2 只）</h2>
+<table class="t"><thead><tr><th>代码</th><th>名称</th><th>入池日</th><th>核心身份</th><th>已保留交易日数</th><th>可买日</th><th>备注</th></tr></thead><tbody><tr><td>002212</td><td>天融信</td><td>2026-12-29</td><td><strong>A 类·领涨板块龙头（软件开发/网络安全）</strong>：方向最高板 <strong>4 板</strong>（全市场唯一 4 板）；今日 10.25 元涨停 +9.98%，首封 09:37:39 后封死至收盘（炸板 0 次），封单 3.48 亿，成交 22.77 亿，换手 19.84%，流通市值约 120 亿</td><td>0</td><td>2026-12-30 起</td><td>当日新增；10 天 6 板</td></tr><tr><td>002491</td><td>通鼎互联</td><td>2026-12-29</td><td><strong>A 类·领涨板块龙头（通信设备）</strong>：方向最高板 <strong>2 板</strong>（方向内唯一 2 板）；今日 13.54 元涨停 +9.99%，首封 09:55:57 后封死至收盘（炸板 0 次），封单 1.22 亿，成交 18.20 亿，换手 11.88%，流通市值约 159 亿</td><td>0</td><td>2026-12-30 起</td><td>当日新增；方向内另 2 只（海能达、星网锐捷）为首板</td></tr></tbody></table>
+<p class="sub">口径：只选龙头入池；走势转弱、失去龙头地位当日剔除；不设保留天数上限。T+1 日 9:25 由买入任务读此表，按开盘价买入（一字涨停/封死买不到按空仓，不替代）。</p>
+
+<h2>二、持仓（0 只）</h2>
+<div class="empty">当前空仓</div>
+
+<h2>三、当日买卖流水（4 条）</h2>
+<ul class="flow"><li><details><summary>2026-12-29 09:45 无持仓，跳过。账本 closed=false、positions=[]；现金 49,599.49 元，累计已平仓 2 笔、实现盈亏 -400.51 元。腾讯 qt.gtimg.cn 时间…</summary><div>2026-12-29 09:45 无持仓，跳过。账本 closed=false、positions=[]；现金 49,599.49 元，累计已平仓 2 笔、实现盈亏 -400.51 元。腾讯 qt.gtimg.cn 时间戳 20261229095230、上证指数 3554.40（+0.02%），确认当日行情有更新，为交易日；无持仓，无需取个股行情，未产生买卖与费用，未修改 ledger.json。</div></details></li><li><details><summary>2026-12-29 10:00 空仓 理由：G1情绪闸门不过（按规则第二节字面口径：实时昨涨停溢价＝昨日涨停股今日此刻平均涨幅 +1.68% &lt;30%，命中退潮/冰点；同批样本另一口径「上涨占比」为 25/44＝56.…</summary><div>2026-12-29 10:00 空仓 理由：G1情绪闸门不过（按规则第二节字面口径：实时昨涨停溢价＝昨日涨停股今日此刻平均涨幅 +1.68% &lt;30%，命中退潮/冰点；同批样本另一口径「上涨占比」为 25/44＝56.82%，两口径结论不一致，按规则「多项指标指向不同取更保守一档」从严空仓）。10:16–10:17 实时数据：涨停25（不含ST）/跌停17（不含ST）/炸板8；此刻已封板最高连板4板（天融信002212）&gt;3板；12-28涨停44只（不含ST）今日此刻平均涨幅+1.68%、上涨25只；上证3550.45/-0.09%、创业板2185.07/-0.43%。滚动候选池3只均未走强，不满足买点确认清单第②条（涨幅3%–7%）：三峡新材600293现价3.28/-2.96%（分时均价3.26）、龙蟠科技603906现价15.04/-5.65%（均价15.39）、盛和资源600392现价15.70/-3.92%（均价15.96）；即便按上涨占比口径判G1通过，也无合格标的。无持仓，未产生买卖与费用，未修改 ledger.json。数据源：东财push2ex涨停/跌停/炸板池（date=20261229、20261228）、腾讯qt.gtimg.cn实时行情（时间戳20261229101645–101700）、candidates_pool.md、隔日超短交易规则_v1.html第二节/第四节。</div></details></li><li><details><summary>2026-12-29 日终 空仓，cash=49,599.49，positions=0只，市值0.00，equity=49,599.49，净值0.9920；无持仓，持有天数不递增；stats不变（trades=2/win…</summary><div>2026-12-29 日终 空仓，cash=49,599.49，positions=0只，市值0.00，equity=49,599.49，净值0.9920；无持仓，持有天数不递增；stats不变（trades=2/wins=0/losses=2/realized_pnl=-400.51/peak_equity=50,009.60/max_drawdown_pct=0.82）；closed=false，月度报告待2027-01-15生成。依据：本日10:00早盘判定G1情绪闸门不过（见本日10:00行），日终无持仓市值需重估，仅按收盘确认净值；不新增/删除交易记录、不做买卖判断。数据源：ledger.json、本日志12-29 10:00行。</div></details></li><li><details><summary>2026-12-29 17:06 重复触发·幂等复核：本日早盘 10:00 已完成判定并写入「空仓 理由：G1情绪闸门不过」（见上），窗口 10:00–11:00 已过、下午及 11:00 后不买入，本次不下单、不重复写…</summary><div>2026-12-29 17:06 重复触发·幂等复核：本日早盘 10:00 已完成判定并写入「空仓 理由：G1情绪闸门不过」（见上），窗口 10:00–11:00 已过、下午及 11:00 后不买入，本次不下单、不重复写空仓判定行。复核 ledger.json：closed=false、positions=[]、cash=49,599.49、equity=49,599.49、净值0.9920、trades=2/realized_pnl=-400.51，与 journal 一致，未作任何修改。</div></details></li></ul>
+
+<h2>四、最近成交（最近 10 笔，共 2 笔）</h2>
+<table class="t"><thead><tr><th>编号</th><th>标的</th><th>买入</th><th>卖出</th><th>股数</th><th>盈亏额</th><th>盈亏%</th><th>卖出原因</th></tr></thead><tbody><tr><td>T002</td><td>002747 埃斯顿</td><td>2026-12-24 @ 29.17</td><td>2026-12-25 @ 28.99</td><td>800</td><td>-169.55</td><td>-0.73%</td><td>T+1平开±2%档，09:30–09:45十五分钟未拉升，按规则第五节清仓</td></tr><tr><td>T001</td><td>300503 昊志机电</td><td>2026-12-24 @ 61.63</td><td>2026-12-25 @ 61.12</td><td>400</td><td>-230.96</td><td>-0.94%</td><td>T+1平开±2%档，09:30–09:45十五分钟未拉升，按规则第五节清仓</td></tr></tbody></table>
+
+<h2>五、净值走势（nav_history，8 个交易日）</h2>
+<div class="panel"><svg viewBox="0 0 640 200" style="width:100%;max-width:640px;height:auto"><line x1="54.0" y1="35.5" x2="626.0" y2="35.5" stroke="#9ca3af" stroke-dasharray="4 3"/><text x="50.0" y="38.5" font-size="10" fill="#6b7280" text-anchor="end">1.000</text><polyline fill="none" stroke="#1e40af" stroke-width="2" points="54.0,35.5 135.7,35.5 217.4,35.5 299.1,35.5 380.9,32.5 462.6,155.5 544.3,155.5 626.0,155.5"/><circle cx="54.0" cy="35.5" r="3" fill="#dc2626"><title>2026-12-18 净值 1.0000</title></circle><circle cx="135.7" cy="35.5" r="3" fill="#dc2626"><title>2026-12-21 净值 1.0000</title></circle><circle cx="217.4" cy="35.5" r="3" fill="#dc2626"><title>2026-12-22 净值 1.0000</title></circle><circle cx="299.1" cy="35.5" r="3" fill="#dc2626"><title>2026-12-23 净值 1.0000</title></circle><circle cx="380.9" cy="32.5" r="3" fill="#dc2626"><title>2026-12-24 净值 1.0002</title></circle><circle cx="462.6" cy="155.5" r="3" fill="#16a34a"><title>2026-12-25 净值 0.9920</title></circle><circle cx="544.3" cy="155.5" r="3" fill="#16a34a"><title>2026-12-28 净值 0.9920</title></circle><circle cx="626.0" cy="155.5" r="3" fill="#16a34a"><title>2026-12-29 净值 0.9920</title></circle><text x="54.0" y="192" font-size="10" fill="#6b7280" text-anchor="middle">12-18</text><text x="135.7" y="192" font-size="10" fill="#6b7280" text-anchor="middle">12-21</text><text x="217.4" y="192" font-size="10" fill="#6b7280" text-anchor="middle">12-22</text><text x="299.1" y="192" font-size="10" fill="#6b7280" text-anchor="middle">12-23</text><text x="380.9" y="192" font-size="10" fill="#6b7280" text-anchor="middle">12-24</text><text x="462.6" y="192" font-size="10" fill="#6b7280" text-anchor="middle">12-25</text><text x="544.3" y="192" font-size="10" fill="#6b7280" text-anchor="middle">12-28</text><text x="626.0" y="192" font-size="10" fill="#6b7280" text-anchor="middle">12-29</text></svg></div>
+
+<h2>六、候选池 · 已移出（最近 8 条，共 4 条）</h2>
+<table class="t"><thead><tr><th>代码</th><th>名称</th><th>入池日</th><th>移出日</th><th>移出原因</th></tr></thead><tbody><tr><td>600293</td><td>三峡新材</td><td>2026-12-28</td><td>2026-12-29</td><td>失去龙头地位：所属玻璃玻纤今日 −0.65%、非当日领涨板块；个股 +1.48%、未涨停（断板），不再是方向最高板 / 领涨股</td></tr><tr><td>603906</td><td>龙蟠科技</td><td>2026-12-28</td><td>2026-12-29</td><td>失去龙头地位：所属电池今日 −1.84%、非当日领涨板块；个股 −2.76% 走弱，未涨停</td></tr><tr><td>600392</td><td>盛和资源</td><td>2026-12-28</td><td>2026-12-29</td><td>失去龙头地位：所属小金属今日 −0.49%、非当日领涨板块；个股 +0.86%、未涨停（涨停价 17.97，收 16.48）</td></tr><tr><td>000555</td><td>神州信息</td><td>2026-12-29</td><td>2026-12-29</td><td>失去龙头地位：所属 IT服务Ⅱ今日 +2.96% 虽为领涨方向（4 只涨停：证通电子、中科金财、航天信息、新炬网络，均为 1 板），但本票今日断板、仅 +4.24% 未涨停，不再是方向最高板 / 领涨股</td></tr></tbody></table>
+
+<footer>本页由 daily-review/paper-trading/gen_report.py 生成；桌面固定名「纸面交易日报.html」每日覆盖，知识库按日归档于 复盘/纸面交易/。涨红跌绿为 A 股惯例。数据全部取自本地文件，未联网。</footer>
+</div></body></html>
