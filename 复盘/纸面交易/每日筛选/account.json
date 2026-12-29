@@ -1,0 +1,22 @@
+{
+ "capital": 50000.0,
+ "cash": 50000.0,
+ "k": 8,
+ "positions": [],
+ "trades": [],
+ "plans": [
+  {
+   "signal_date": "2026-12-28",
+   "status": "none",
+   "codes": [],
+   "close": {},
+   "names": {},
+   "buy_date": "",
+   "picked": [],
+   "skipped": [],
+   "note": "无合格标的"
+  }
+ ],
+ "nav": [],
+ "created": "2026-12-29"
+}
