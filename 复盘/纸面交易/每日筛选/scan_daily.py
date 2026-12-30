@@ -6,7 +6,9 @@
 
 规则（全部满足才买，缺一不买）：
   [日级]  主板信号只数 >= 400
-  [大盘]  主板跌停家数 >= 60 家  或  主板等权跌幅 <= -2.5%
+  [大盘]  通达信口径跌停家数 >= 60 家（全A 含ST 含20cm，读 out/tdx_limit_YYYYMMDD.json）
+          或  主板等权跌幅 <= -2.5%
+          两种口径二选一（或关系）；无通达信文件时回退脚本自算（主板剔ST）
   [个股]  量比 vr >= 1.0  且  距MA60 < -10%
   [板块]  所属行业当日平均跌幅 <= -3%
   [风控]  黑名单剔除 + 近30条公告无硬风险关键词（立案/处罚/造假/退市风险等）
@@ -268,6 +270,19 @@ def load_black():
     with open(BLACK, "r", encoding="utf-8-sig", newline="") as f:
         return {r["code"]: r for r in csv.DictReader(f) if r.get("code")}
 
+def load_tdx_limit(ymd):
+    """通达信口径涨跌停家数（2026-12-30 老板定：大盘确认改用通达信数）。
+    读 out/tdx_limit_YYYYMMDD.json，格式 {"date":"2026-12-30","zt":49,"dt":63,"source":"通达信选股"}；
+    数据由跑前用通达信 MCP（tdx_screener 查「涨停」「跌停」）写入。文件不存在返回 None（回退脚本自算）。"""
+    p = OUT / f"tdx_limit_{ymd}.json"
+    if not p.exists():
+        return None
+    try:
+        j = json.loads(p.read_text(encoding="utf-8"))
+        return {"zt": int(j["zt"]), "dt": int(j["dt"]), "source": str(j.get("source", "通达信"))}
+    except Exception:
+        return None
+
 def verify_ledger(rows, data):
     changed = 0
     for r in rows:
@@ -410,8 +425,15 @@ def main():
         s["bl"] = s["code"] in black
 
     g_sig = N >= BIG_N
-    g_mkt = (dt_n >= DT_MIN) or (mkt <= MKT_MIN)
+    tdxlim = load_tdx_limit(latest.replace("-", ""))
+    dt_gate = tdxlim["dt"] if tdxlim else dt_n          # 通达信口径优先，无文件回退脚本自算
+    dt_label = "通达信跌停" if tdxlim else "主板跌停(自算·未取通达信)"
+    g_mkt = (dt_gate >= DT_MIN) or (mkt <= MKT_MIN)
     g_day = g_sig and g_mkt
+    if tdxlim:
+        print(f"   大盘确认：通达信口径 跌停 {tdxlim['dt']} 家 / 涨停 {tdxlim['zt']} 家（tdx_limit_{latest.replace('-', '')}.json）")
+    else:
+        print(f"   大盘确认：缺 tdx_limit_{latest.replace('-', '')}.json，回退脚本自算 主板跌停 {dt_n} 家")
 
     for s in sigs:
         p_ok = (s["vr"] >= VR_MIN) and (s["dist60"] < D60_MAX)
@@ -476,7 +498,7 @@ def main():
     L.append("## 0. 结论\n")
     can_buy = g_day and len(qual) > 0
     L.append(f"- **今日：{'可买' if can_buy else '不可买'}**（合格清单 {len(qual)} 只）")
-    L.append(f"- 日级门槛：主板信号 {N} 只（≥{BIG_N}）{'✓' if g_sig else '✗'} ｜ 大盘确认：跌停 {dt_n} 家（≥{DT_MIN}）/ 主板等权 {mkt:+.2f}%（≤{MKT_MIN}%）{'✓' if g_mkt else '✗'}")
+    L.append(f"- 日级门槛：主板信号 {N} 只（≥{BIG_N}）{'✓' if g_sig else '✗'} ｜ 大盘确认：{dt_label} {dt_gate} 家（≥{DT_MIN}）/ 主板等权 {mkt:+.2f}%（≤{MKT_MIN}%）{'✓' if g_mkt else '✗'}")
     if can_buy:
         L.append("- 动作：次日（T+1）开盘价等权买入下方「合格清单」全部；买入次日（T+2）收盘价卖出；开盘涨停（买不到）剔除，开盘即跌停不买。")
     else:
@@ -484,7 +506,7 @@ def main():
         if not g_sig:
             miss.append(f"信号只数不足（{N}<{BIG_N}）")
         if not g_mkt:
-            miss.append(f"大盘确认不足（跌停 {dt_n}<{DT_MIN} 且 等权 {mkt:+.2f}%>{MKT_MIN}%）")
+            miss.append(f"大盘确认不足（{dt_label} {dt_gate}<{DT_MIN} 且 等权 {mkt:+.2f}%>{MKT_MIN}%）")
         if g_day and len(qual) == 0:
             miss.append("个股/板块资格过滤后无合格标的")
         L.append("- 原因：" + "；".join(miss) + "。**不买，仅记录。**")
@@ -492,7 +514,10 @@ def main():
     L.append("## 1. 大盘门槛\n")
     L.append("| 指标 | 当日 | 门槛 | 判定 |\n|---|---|---|---|")
     L.append(f"| 主板信号只数 | {N} | ≥{BIG_N} | {'✓' if g_sig else '✗'} |")
-    L.append(f"| 主板跌停家数 | {dt_n} | ≥{DT_MIN}（或等权达标） | {'✓' if dt_n >= DT_MIN else '✗'} |")
+    if tdxlim:
+        L.append(f"| 通达信跌停家数（全A 含ST 含20cm） | {tdxlim['dt']}（涨停 {tdxlim['zt']}） | ≥{DT_MIN}（或等权达标） | {'✓' if tdxlim['dt'] >= DT_MIN else '✗'} |")
+    else:
+        L.append(f"| 主板跌停家数（脚本自算·主板剔ST） | {dt_n} | ≥{DT_MIN}（或等权达标） | {'✓' if dt_n >= DT_MIN else '✗'} |")
     L.append(f"| 主板等权跌幅 | {mkt:+.2f}% | ≤{MKT_MIN}%（或跌停达标） | {'✓' if mkt <= MKT_MIN else '✗'} |")
     L.append(f"| 上证指数涨跌 | {'—' if idx_ret is None else f'{idx_ret:+.2f}%'} | 参考 | — |")
     L.append(f"| 上涨家数占比 | {up_ratio:.1f}% | 参考（<10% 历史日均 +1.39%） | — |\n")
@@ -557,6 +582,10 @@ def main():
         L.append(f"| {d} | {n} | {qd.get(d, 0)} | {buy} | {'—' if wr is None else f'{wr:.1f}%'} | {'—' if avg is None else f'{avg:+.2f}'} |")
     L.append("")
     L.append("> 门槛口径与回测见 `../形态回测_20261229.md`（四维量化、8 个暴跌日两节）。回测为 AI 操作化假设、不复权、未计费用（约 0.10%/笔）。")
+    if tdxlim:
+        L.append(f"> 大盘确认的跌停家数取通达信选股口径（全A 含ST 含20cm），数据文件 `out/tdx_limit_{latest.replace('-', '')}.json`（2026-12-30 老板定）。")
+    else:
+        L.append("> 未找到当日通达信涨跌停文件，跌停家数按脚本自算（仅主板、剔ST）；通达信口径见 README。")
     L.append("> 公告风险扫描只覆盖最新 30 条公告标题，可能漏报；黑名单见 `blacklist.csv`。")
 
     rp = OUT / f"信号_{ymd}.md"
