@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日盘面速览 · 2026-12-31</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#ffffff; --ink:#1f2937; --sub:#6b7280; --line:#e5e7eb;
+    --red:#dc2626; --red-bg:#fef2f2; --green:#16a34a; --green-bg:#f0fdf4;
+    --accent:#1e40af; --accent-bg:#eff6ff; --amber:#d97706; --amber-bg:#fffbeb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5;padding:22px 16px 40px;}
+  .wrap{max-width:1080px;margin:0 auto;}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-bottom:14px;border-bottom:2px solid var(--accent);}
+  header h1{font-size:23px;color:var(--accent);letter-spacing:.5px;}
+  header .date{font-size:14px;color:var(--sub);}
+  .badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:13px;font-weight:600;background:var(--red-bg);color:var(--red);border:1px solid #fecaca;}
+
+  .tldr{margin:16px 0 20px;background:var(--accent-bg);border-left:4px solid var(--accent);padding:13px 16px;border-radius:0 8px 8px 0;font-size:15px;}
+  .tldr b{color:var(--accent);}
+
+  .sec-title{font-size:15px;font-weight:700;color:var(--accent);margin:22px 0 12px;display:flex;align-items:center;gap:8px;}
+  .sec-title::before{content:"";width:4px;height:16px;background:var(--accent);border-radius:2px;}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  @media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:480px){.grid{grid-template-columns:1fr;}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04);position:relative;overflow:hidden;}
+  .card .label{font-size:13px;color:var(--sub);margin-bottom:8px;}
+  .card .val{font-size:30px;font-weight:800;letter-spacing:.5px;line-height:1.1;}
+  .card .val.up{color:var(--red);} .card .val.down{color:var(--green);} .card .val.neu{color:var(--ink);}
+  .card .unit{font-size:14px;font-weight:600;color:var(--sub);margin-left:3px;}
+  .card .sub{font-size:12px;color:var(--sub);margin-top:7px;line-height:1.6;}
+  .card .sub .r{color:var(--red);font-weight:600;} .card .sub .g{color:var(--green);font-weight:600;}
+  .card .tag{position:absolute;top:12px;right:12px;font-size:11px;padding:2px 7px;border-radius:5px;background:#f3f4f6;color:var(--sub);}
+  .card.hero{background:linear-gradient(135deg,#ffffff,#f8fafc);border-color:#c7d2fe;}
+
+  .charts{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;}
+  @media(max-width:760px){.charts{grid-template-columns:1fr;}}
+  .chartbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;}
+  .chartbox h3{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:6px;}
+  .chartbox .hint{font-size:11px;color:var(--sub);margin-bottom:4px;}
+  .chart{width:100%;height:300px;}
+  #chartBreadth{height:300px;}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:10px;overflow:hidden;font-size:13px;}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{background:#f8fafc;color:var(--sub);font-weight:600;}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  .up-t{color:var(--red);} .down-t{color:var(--green);}
+
+  .note{background:var(--amber-bg);border:1px solid #fcd34d;border-radius:8px;padding:12px 15px;font-size:13px;color:#92400e;margin:16px 0;}
+  .note b{color:#b45309;}
+  .verify{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--green);border-radius:0 10px 10px 0;padding:13px 16px;font-size:13px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .verify h4{font-size:14px;color:#166534;margin-bottom:6px;}
+  .verify ul{margin:4px 0 0 18px;}
+  .verify li{margin:4px 0;line-height:1.65;}
+
+  footer{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--sub);line-height:1.7;}
+
+  .qa{display:flex;flex-direction:column;gap:12px;}
+  .qa-item{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:15px 18px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .qa-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:7px;}
+  .qa-no{flex-shrink:0;width:27px;height:27px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:800;margin-top:1px;}
+  .qa-q{font-size:15px;font-weight:700;color:var(--accent);line-height:1.45;}
+  .qa-a{font-size:14px;color:var(--ink);line-height:1.75;padding-left:37px;}
+  .qa-a b{color:var(--accent);}
+  .qa-a ul{margin:6px 0 0 18px;padding:0;}
+  .qa-a li{margin:3px 0;}
+  .qa-k{display:inline-block;padding:2px 9px;border-radius:5px;font-size:12px;font-weight:700;background:var(--amber-bg);color:var(--amber);margin-right:6px;}
+  .qa-k.up{background:var(--red-bg);color:var(--red);}
+  .qa-k.down{background:var(--green-bg);color:var(--green);}
+  .qa-verdict{margin-top:8px;padding:7px 12px;background:#f8fafc;border-radius:6px;font-size:13px;color:var(--ink);}
+  .qa-verdict b{color:var(--accent);}
+
+  .factbox{background:var(--card);border:1px solid var(--line);border-left:4px solid #0891b2;border-radius:0 10px 10px 0;padding:13px 16px;font-size:13px;margin-top:14px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+  .factbox h4{font-size:14px;color:#0e7490;margin-bottom:6px;}
+  .factbox ul{margin:4px 0 0 18px;}
+  .factbox li{margin:4px 0;line-height:1.65;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>每日盘面速览</h1>
+      <div class="date">2026-12-31（周四）· 收盘数据 · 2026 年最后一个交易日</div>
+    </div>
+    <span class="badge">放量普涨 · 情绪冰点反转 · 涨停 77 / 跌停 16（不含ST）· 网安信创＋铜双主线</span>
+  </header>
+
+  <div class="tldr">
+    <b>一句话定性：</b>与 12-30「权重护盘、个股普跌」完全反转——上证 <b>3610.97（+0.76%）</b>收复 3600、日线四连阳，深成指 <b>+1.68%</b>、创业板 <b>+1.45%</b>、科创50 <b>+1.69%</b>、北证50 <b>+2.43%</b>；沪深成交 <b>13,093.82 亿元</b>（放量 591.76 亿）；全市场 <b>4,758 涨 / 711 跌</b>（85.2% 上涨）；涨停 <b>77 家</b>、跌停 <b>16 家</b>（不含ST），封板率 <b>81.1%</b>，昨涨停股今日 <b>68.3%</b> 上涨、平均 <b>+2.14%</b>。<b>普遍性赚钱效应回归</b>：核心是<b>网络安全／信创／软件开发「分歧转一致」的板块级主升</b>（34 只涨停占全部涨停 44.2%，天融信 12 天 7 板缩量反包，十余只 20cm 封板、大市值中军批量加速）；次线为<b>美国铜关税催化的铜矿股期联动首板</b>。亏钱端为银行红利与地产链低价退市股。
+  </div>
+
+  <div class="sec-title">一、今日五问复盘（核心）</div>
+  <div class="qa">
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">1</div><div class="qa-q">今天的赚钱效应是哪种行为？如果有，这种赚钱效应是哪种行为？</div></div>
+      <div class="qa-a"><span class="qa-k up">有 · 全面普涨＋主线主升</span>赚钱效应明确，按贡献度排序为三类可验证行为：
+        <ul>
+          <li><b>① 政策／事件驱动的方向性交易（最主要）</b>：网络安全／信创／软件开发分歧后转一致。天融信缩量反包涨停（12 天 7 板、成交 43.94 亿），带动中新赛克、吉大正元、电科数字连板晋级；奇安信-U、迪普科技、星环科技-U、英方软件、盛邦安全、网宿科技、同有科技、博睿数据、优刻得-W、国芯科技等十余只 20cm 封板；三六零（41.11 亿）、紫光股份（40.80 亿）、常山北明（32.78 亿）、用友网络等大市值核心加速涨停。</li>
+          <li><b>② 股期联动的事件首板</b>：铜／工业金属受美国铜关税公告刺激集体封板——洛阳钼业（53.09 亿）、西部矿业（23.03 亿）、北方铜业、金诚信，紫金矿业跟涨。</li>
+          <li><b>③ 前期超跌人气股反核修复</b>：粤宏远Ａ「地天板」收涨停（13.56 亿、换手 30.8%），昨日跌停的模塑科技、乐凯胶片反包涨停，三未信安反包昨日长上影。</li>
+        </ul>
+        <b>对应亏钱效应：</b>银行／红利集体兑现（银行 −1.46%、国有大型银行 −1.81%，农行 −2.15%、交行 −2.72%），水产饲料 −1.49%、教育运营 −1.75%、长材 −2.28%；跌停 16 只仍集中于地产链面值退市低价股（房地产开 5 只：福星股份、荣盛发展、绿地控股、华发股份、金地集团／中国武夷等）。
+        <div class="qa-verdict"><b>结论：</b>从 12-30「仅低位首板＋权重护盘」升级为「主线板块级主升＋普涨」，是情绪冰点反转日；亏钱效应大幅收敛但尚未完全出清（仍有 16 只跌停）。</div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">2</div><div class="qa-q">这种赚钱效应属于哪种风格，是趋势、连板、低位、还是核心抱团等等？</div></div>
+      <div class="qa-a"><span class="qa-k up">主风格：政策驱动的趋势加速＋核心抱团回归</span><span class="qa-k">叠加 20cm 弹性扩散</span>
+        <ul>
+          <li><b>不是纯连板接力</b>：最高连续板仍仅 3 板（中新赛克、吉大正元、天普股份），连板共 7 只只占涨停 9.1%，首板 70 只；但连板晋级率回升至 37.5%（财联社口径），梯队较 12-30 明显修复。</li>
+          <li><b>不是低位防御／红利护盘</b>：银行 (−1.46%) 等前期避险资产是今日亏钱端，资金明确从高位红利切向高弹性成长与周期。</li>
+          <li><b>核心抱团回归且带增量特征</b>：天融信、三六零、紫光股份、网宿科技、奇安信等大市值核心批量加速，信息安全／软件／信创 ETF 普涨超 6%（财联社），区别于前期投机小票单主导；可归类为「核心抱团＋趋势加速」，与 12-21 软件脉冲、12-30 低位轮动均不同。</li>
+        </ul>
+        <div class="qa-verdict"><b>逐项排除：</b>趋势✔（核心股 6–7 日连续上行、板块指数放量长阳）／核心抱团✔（天融信反包带动、大票中军共振）／20cm 弹性✔／纯连板✘（高度仅 3 板）／低位防御✘（红利下跌）。</div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">3</div><div class="qa-q">这种赚钱效应落在哪个方向？这个方向持续了几天，还是今天才出现？</div></div>
+      <div class="qa-a"><span class="qa-k up">主方向：网络安全／信创／软件开发／计算机</span><span class="qa-k">第 7 个交易日 · 板块级主升首日</span>
+        <ul>
+          <li><b>方向强度（可验证）</b>：东财软件开发 <b>+7.67%</b>（141 涨 0 跌，19 只涨停居首）、横向通用软件 +11.54%、计算机 +6.10%（348 涨 8 跌）、IT服务Ⅱ +5.19%（11 只涨停）、计算机设备 +4.90%（4 只涨停）；腾讯网络安全 +6.98%、信创 +6.50%。计算机链合计 34/77＝44.2% 涨停，板块效应全场最强。</li>
+          <li><b>持续性（不是今天才出现）</b>：自 <b>12-23</b> 起已连续走强约 7 个交易日——天融信 12-23 收 7.00 → 12-29 收 10.25（四连板）→ 12-30 炸 8 次分歧收 10.43 → 12-31 反包涨停 11.47；中新赛克连续 6 日收阳（含 3 连板）；启明星辰 12-23 15.08 → 12-31 22.82（+51.3%）；奇安信 12-24 29.81 → 47.45（+59.2%）。节奏为「12-23 起预热 → 12-28/29 首板扩散 → 12-30 高位分歧洗盘（软件 −0.47%、网安 −1.23%）→ 12-31 分歧转一致的板块级主升首日」。</li>
+          <li><b>催化（媒体转述，见 MLA）</b>：国家数据局就《国家数据基础设施建设行动计划（公开征求意见稿）》征求意见；支付机构密集收到含 AI 风险的网络安全风险提醒；香港金管局 12-30 披露银行网安事故；媒体报道国有大行拟上调 2027 年网安预算。</li>
+          <li><b>次方向（今日首日）</b>：铜／工业金属，催化为美国白宫 12-31 公告自 2027-01-01 起对进口精炼铜征 15% 关税、2028 年升至 30%，沪铜盘中触及涨停、COMEX 铜一度涨超 17%–18%（财联社／收评转述）。</li>
+        </ul>
+        <div class="qa-verdict"><b>与 12-30 对比：</b>12-30 判定的电池 7 只涨停、龙蟠科技领涨，今日 <b>0 只涨停、龙蟠断板 +1.23%</b>，一日游定性兑现；主线切换至已预热 7 日的网安信创。</div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">4</div><div class="qa-q">这个方向有没有核心领头者？它有没有能带动板块、有没有持续性？分歧后有没有重新走强？</div></div>
+      <div class="qa-a"><span class="qa-k up">有 · 天融信 002212（A 类核心）</span>
+        <ul>
+          <li><b>核心身份与分歧后重新走强（实证）</b>：天融信为网安 10cm 人气核心，财联社口径 <b>12 天 7 板</b>（全市场累计最高板）。12-30 触板后炸 8 次、收 10.43（+1.76%）、成交 61.08 亿、换手 47.87% 剧烈分歧；12-31 高开 10.80（+3.55%）、09:55:36 首封、炸 1 次、收 <b>11.47 涨停 +9.97%</b>，成交 <b>43.94 亿</b>（缩量 17.14 亿、方向内第一），换手降至 33.73%，封单 2.05 亿 → 典型「分歧转一致」反包走强。</li>
+          <li><b>带动板块（可验证）</b>：反包后中新赛克（3 板一字、封单 2.82 亿）、吉大正元（3 板、9.34 亿）、电科数字（2 板）连板晋级；奇安信-U／迪普科技／盛邦安全 3 天 2 板，英方软件、星环科技-U 等十余只 20cm 封板；三六零、紫光股份、用友网络、常山北明大市值涨停；相关 ETF 涨超 6%。财联社明确将其表述为「10 厘米人气核心天融信实现缩量反包板」。</li>
+          <li><b>梯队与持续性</b>：核心（12 天 7 板）＋连续 3 板（中新赛克、吉大正元）＋2 板（电科数字等）＋20cm 弹性＋大市值中军＋ETF，结构完整，是 12-18 以来最完整的强主线；但今日已属板块高潮日，十余只 20cm 与 ETF 单日涨超 6% 意味着明日盘中兑现分歧概率上升，持续性需以次日承接验证。</li>
+          <li><b>次线铜无唯一龙头</b>：洛阳钼业、西部矿业、北方铜业、金诚信 4 只均首板，封板时间与炸板次数分散，按「不凑数」暂不入池。</li>
+        </ul>
+        <div class="qa-verdict"><b>结论：</b>主线核心明确、带动性成立、分歧后已重新走强；持续性评级「中高（结构完整但今日高潮，待次日检验）」。</div>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-head"><div class="qa-no">5</div><div class="qa-q">明天用什么现象来验证我今天的判断？</div></div>
+      <div class="qa-a"><span class="qa-k">下一交易日 2027-01-04（周一）</span>八个可证伪观察点（验证「网安信创主线分歧转一致、情绪冰点反转」）：
+        <ul>
+          <li><b>① 核心天融信承接（最关键）</b>：能否续板（13 天 8 板）或至少不低开杀跌；若低开 &gt;3% 或跌停 → 分歧转一致失败、今日高潮即阶段顶；若高开稳住或放量回封 → 主线延续。</li>
+          <li><b>② 3 板梯队晋级</b>：中新赛克一字能否开板换手并回封、吉大正元能否 4 板；连板晋级率能否守住 ≥35%（今日 37.5%）。</li>
+          <li><b>③ 20cm 弹性溢价</b>：奇安信、迪普科技、星环科技、英方软件、网宿科技等今日 20cm 涨停股明日上涨占比 ≥50% 且平均为正 → 增量资金延续；若大面积低开 &gt;5% → 单日情绪高潮。</li>
+          <li><b>④ 广度与量能</b>：上涨占比能否 ≥60%、沪深成交 ≥1.25 万亿（今日 13,093.82 亿）；若缩至 &lt;1.15 万亿且上涨占比 &lt;40% → 冲高回落、反弹一日游。</li>
+          <li><b>⑤ 跌停收敛</b>：今日 16 只（地产链低价退市股为主），若 ≤10 只 → 亏钱效应出清；若反弹至 ≥30 只 → 结构性风险未消。</li>
+          <li><b>⑥ 铜主线能否晋级</b>：洛阳钼业／西部矿业／北方铜业／金诚信 4 只首板中 ≥2 只晋级 2 板 → 双主线共振；0 晋级 → 关税事件一日游。</li>
+          <li><b>⑦ 高低切换是否成立</b>：银行（今日 −1.46%）等红利若反抽而软件回落 → 切换失败；红利续弱＋成长续强 → 风格切换成立。</li>
+          <li><b>⑧ 电池彻底熄火验证</b>：龙蟠科技（+1.23% 断板）、海科新源（−2.69%）若续弱 → 12-30「电池一日游」定论成立。</li>
+        </ul>
+        <div class="qa-verdict"><b>证伪标准：</b>若 ①②④ 同时转弱（核心杀跌＋20cm 大面积低溢价＋缩量普跌），则今日「主线转强」判断被证伪，按震荡反抽而非主升处理。</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="verify">
+    <h4>附：上一交易日（12-30）「明日验证信号」闭环</h4>
+    <ul>
+      <li>① 电池能否走出 2 板：<b>证伪升级主线（兑现一日游）</b>——龙蟠科技 +1.23% 断板、海科新源 −2.69%、恩捷股份 +0.21%，电池方向涨停池 0 只，0 只晋级 2 板。</li>
+      <li>② 电池首板溢价：<b>部分兑现</b>——12-30 电池 7 只首板今日 5 涨 2 跌、平均 +0.85%（含炸板时代万恒 +6.82%）；剔除该炸板股后 3/6 上涨、平均 −0.15%，承接有效但无高度。</li>
+      <li>③ 整体情绪止跌：<b>兑现</b>——涨停 41→77（≥55）、跌停 47→16（≤20），亏钱效应显著收敛。</li>
+      <li>④ 旧核心处置：<b>兑现（反包）</b>——天融信高开 +3.55% 后 09:55 缩量反包涨停、成交由 61.08 亿降至 43.94 亿，资金回流网安；辅助信号启明星辰 +7.14% 未 3 板。</li>
+      <li>⑤ 指数与风格剪刀差：<b>兑现再平衡</b>——上证收复 3600（3610.97/+0.76%），国证2000 +2.34%、中证1000 +2.18% 明显强于上证50 +0.80%。</li>
+      <li>⑥ 量能：<b>兑现</b>——沪深 13,093.82 亿 ≥1.25 万亿（放量 591.76 亿），涨停 77 ≥60。</li>
+      <li>⑦ 小金属／中字头接力：<b>部分兑现</b>——盛龙股份（小金属）2 板、中铝国际（中字头／专业工程）2 板一字，但未形成板块级主线。</li>
+      <li>⑧ 最高板与一字股检验：<b>兑现分歧</b>——天地源开板炸 4 次收 +7.49%（换手 10.8%、成交 3.10 亿）；12-30 的 8 只连板今日晋级 3 只（中新赛克、吉大正元、天普股份），晋级率 37.5%。</li>
+    </ul>
+  </div>
+
+  <div class="factbox">
+    <h4>事实与判断区分（按可验证性标注）</h4>
+    <ul>
+      <li><b>可验证事实：</b>指数点位与涨跌幅、沪深成交额、涨跌家数与涨跌幅分布、涨停／跌停／炸板家数、连板梯队、连涨连跌天数、个股涨跌幅／成交额／换手率／封板时间／炸板次数／封单额、板块涨跌幅、昨涨停股溢价——均取自新浪全A快照、腾讯行情、东方财富 push2ex 与 push2 clist 接口（2026-12-31 15:00–16:15）；催化与「12 天 7 板」「连板晋级率 37.5%」等表述来自财联社焦点复盘及收评公开报道，见文末 MLA 来源。</li>
+      <li><b>分析判断（可被下一交易日证伪）：</b>Q1「全面普涨＋主线主升」定性、Q2「核心抱团＋趋势加速」风格判定、Q3「网安信创第 7 日、板块级主升首日」与持续性、Q4 龙头认定与「持续性中高」评级、Q5 全部验证信号。</li>
+      <li><b>数据缺口与口径差异：</b>① 老板指定的通达信（tdx-connector）与腾讯自选股（westock-mcp）连接器本会话均不可用（工具检索无 tdx_quotes／data_quote），按降级方案用新浪、腾讯、东财公开行情接口取数，两家指定源未能交叉核对；② 东财涨停/炸板池为涨停 77／炸板 18／封板率 81.1%，财联社收评为涨停 77／炸板 19／封板率 80%，差异 1 只炸板，已如实标注；③ 涨停/跌停家数统一采用「不含ST股」口径（今日三池内均 0 只 ST）；④ 沪深成交额取自腾讯指数行情（沪 6,041.22＋深 7,052.60＝13,093.82 亿，与财联社 1.31 万亿、放量 592 亿一致），新浪全A快照合计 13,179.59 亿（含北交所）；⑤ 涨跌幅分布为全口径（含ST、含北交所 5,586 只）；⑥ 连涨/连跌 ≥3 天为沪深日K自算（有效样本 5,217 只，剔除北交所及 8 只停牌／K线滞后标的）；⑦ 板块催化为媒体转述，未经原始公告逐条核验。</li>
+    </ul>
+  </div>
+
+  <div class="sec-title">二、核心指标</div>
+  <div class="grid">
+    <div class="card hero">
+      <span class="tag">上证指数</span>
+      <div class="label">上证指数 · 收盘点位</div>
+      <div class="val up">3610.97</div>
+      <div class="sub"><span class="r">+0.76%（+27.40 点）</span>，收复 3600、日线四连阳<br>深成指 10497.77 <span class="r">+1.68%</span> · 创业板 2227.20 <span class="r">+1.45%</span> · 科创50 1238.45 <span class="r">+1.69%</span> · 北证50 777.25 <span class="r">+2.43%</span></div>
+    </div>
+    <div class="card">
+      <span class="tag">成交</span>
+      <div class="label">A股两市总成交金额</div>
+      <div class="val neu">13,093.82<span class="unit">亿元</span></div>
+      <div class="sub">较前一交易日 <span class="r">放量 591.76 亿</span>（+4.73%）· 约 1.31 万亿<br>沪市 6,041.22 亿 · 深市 7,052.60 亿（新浪全A含北交所 13,179.59 亿）</div>
+    </div>
+    <div class="card">
+      <span class="tag">广度</span>
+      <div class="label">上涨家数</div>
+      <div class="val up">4,758<span class="unit">家</span></div>
+      <div class="sub">占全市场 <span class="r">85.2%</span> · 平盘 117 家<br>较上一交易日 1,365 家回升 <span class="r">+3,393 家</span></div>
+    </div>
+    <div class="card">
+      <span class="tag">广度</span>
+      <div class="label">下跌家数</div>
+      <div class="val down">711<span class="unit">家</span></div>
+      <div class="sub">占全市场 <span class="g">12.7%</span><br>−5% 以下 160 家（含跌停区 29 家）</div>
+    </div>
+    <div class="card">
+      <span class="tag">情绪</span>
+      <div class="label">涨停 / 跌停（不含ST）</div>
+      <div class="val"><span class="up">77</span><span class="unit" style="color:#9ca3af"> / </span><span class="down">16</span></div>
+      <div class="sub">连板 7 只（3板3、2板4）· 炸板 18 只<br>封板率 81.1%（自算）· 昨涨停今日 68.3% 上涨</div>
+    </div>
+    <div class="card">
+      <span class="tag">≥3天</span>
+      <div class="label">连续上涨 / 下跌 3天及以上</div>
+      <div class="val"><span class="up">361</span><span class="unit" style="color:#9ca3af"> / </span><span class="down">119</span></div>
+      <div class="sub">连涨≥3天 <span class="r">361 家</span>（非ST 352）· 连跌≥3天 <span class="g">119 家</span>（非ST 93）· 自算</div>
+    </div>
+  </div>
+
+  <div class="sec-title">三、市场广度可视化</div>
+  <div class="charts">
+    <div class="chartbox">
+      <h3>涨跌幅分布（家数）</h3>
+      <div class="hint">红=上涨区间，绿=下跌区间；全口径（含ST、含北交所，共 5,586 只）</div>
+      <div id="chartDist" class="chart"></div>
+    </div>
+    <div class="chartbox">
+      <h3>涨跌家数占比</h3>
+      <div class="hint">上涨 / 下跌 / 平盘</div>
+      <div id="chartBreadth"></div>
+    </div>
+  </div>
+
+  <div class="sec-title">四、情绪与结构速查</div>
+  <table>
+    <thead><tr><th>指标</th><th>数值</th><th>解读</th></tr></thead>
+    <tbody>
+      <tr><td>昨日涨停股今日表现</td><td class="num up-t">68.3% 上涨</td><td>12-30 涨停 41 只中 28 只上涨、平均 +2.14%，7 只再涨停（电科数字、吉大正元、天普股份、中新赛克、盛龙股份、勘设股份、中铝国际）、5 只炸板、0 只跌停；较 12-29→12-30 的 33.3%／−1.25% 大幅回升</td></tr>
+      <tr><td>最高连板</td><td class="num">3 连板（3 只）</td><td>中新赛克（002912，计算机设，09:25:00 一字、0 炸、封单 2.82 亿、成交 1.44 亿）、吉大正元（003029，软件开发，09:32:18、炸 1 次、成交 9.34 亿）、天普股份（605255，汽车零部，14:19:14、炸 8 次、成交 2.24 亿）；累计板高标天融信 12 天 7 板、证通电子 11 天 4 板（财联社）</td></tr>
+      <tr><td>涨停结构</td><td class="num">首板 70 / 连板 7</td><td>首板占 90.9%，连板 9.1%；涨停 41→77、炸板 18→18、封板率 69.5%→81.1%；连板晋级率 37.5%（财联社）；20cm 涨停十余只（奇安信、迪普科技、网宿科技、同有科技、星环科技、英方软件、盛邦安全、博睿数据、优刻得-W、国芯科技、邦彦技术等）</td></tr>
+      <tr><td>涨停行业分布（77 家，不含ST）</td><td class="num up-t">软件开发 19 / IT服务Ⅱ 11</td><td>汽车零部 6、计算机设 4、工业金属 4、军工电子 3、通信设备 3、消费电子 2、风电设备 2、通用设备 2、化学制品 2，其余 18 个行业各 1（共 30 个行业）；计算机链合计 34 只占 44.2%</td></tr>
+      <tr><td>领涨方向（收盘）</td><td class="num up-t">软件开发 +7.67% / 铜 +6.82%</td><td>东财板块：横向通用软件 +11.54%、软件开发 +7.67%（141 涨 0 跌）、铜 +6.82%（16 涨 0 跌）、计算机 +6.10%（348 涨 8 跌）、垂直应用软件 +6.08%、IT服务Ⅱ +5.19%、计算机设备 +4.90%、钼 +4.85%；腾讯板块：软件开发 +7.06%、网络安全 +6.98%、信创 +6.50%、有色金属 +4.26%</td></tr>
+      <tr><td>领跌方向（收盘）</td><td class="num down-t">银行 −1.46% / 教育运营 −1.75%</td><td>东财板块：火电设备 −2.33%、长材 −2.28%、国有大型银行 −1.81%、教育运营 −1.75%、水产饲料 −1.49%、城商行 −1.41%、股份制银行 −1.38%、银行 −1.46%；与昨日银行护盘形成反差</td></tr>
+      <tr><td>跌停结构（16 家，不含ST）</td><td class="num down-t">房地产开 5</td><td>福星股份（11 连跌）、荣盛发展（10）、绿地控股（4）、华发股份、中国武夷；其余：中公教育（7）、山鹰国际（8）、东方海洋（2）、众泰汽车（3）、美邦服饰（10）、欣贺股份（2）、佳禾食品（2）、普邦股份、海南瑞泽、松炀资源——集中于退市风险低价股</td></tr>
+      <tr><td>炸板（18 只，不含ST）</td><td class="num">光洋股份 26.51 亿</td><td>光洋股份（汽车零部、炸 2 次）、江西铜业（工业金属、炸 3 次、26.20 亿）、安恒信息（软件开发、炸 1 次、12.47 亿、收 +19.04%）、燕京啤酒、时代万恒（电池）、法狮龙、天地源（炸 4 次收 +7.49%）、中亦科技、康众科技等；财联社口径炸板 19 只</td></tr>
+      <tr><td>核心股表现（收盘）</td><td class="num up-t">天融信 +9.97%</td><td>天融信 11.47（43.94 亿、换手 33.73%、封单 2.05 亿）、三六零 +9.96%（41.11 亿）、紫光股份 +10.02%（40.80 亿）、网宿科技 +19.99%（58.03 亿）、奇安信-U +20.01%（30.66 亿）、常山北明 +9.97%（32.78 亿）、启明星辰 +7.14%（66.22 亿、换手 41.14%）、龙蟠科技 +1.23%（断板）</td></tr>
+      <tr><td>连涨／连跌天数分布（自算）</td><td class="num">连涨 3 天 227 家</td><td>连涨≥3 天：3 天 227、4 天 100、5 天 14、6 天 20（合计 361）；连跌≥3 天：3 天 57、4 天 15、5 天 23、6 天 24（合计 119）</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>口径说明：</b>① <b>涨停/跌停</b>采用「不含ST股」口径：涨停 77 家、跌停 16 家、炸板 18 只（今日三池内均无 ST 股）。封板率＝涨停 77 ÷（涨停 77 ＋ 炸板 18）＝ 81.1%，按东财涨停池自算；财联社口径炸板 19 只、封板率 80%。<br>
+    ② <b>连续上涨/下跌 3 天及以上</b>：由新浪全A快照（5,586 只）＋腾讯前复权日K（2026-12-23 至 12-31）自算，口径为「截至今日收盘连续 ≥3 个交易日收盘上涨/下跌（含第 3 天）」；沪深有效样本 5,217 只（剔除北交所、停牌或最后交易日非 12-31 的 8 只），K 线窗口 6 个涨跌日，6 天为上限。<br>
+    ③ 涨跌幅分布与涨跌家数为全市场口径（含ST、含北交所，共 5,586 只）；分布中「涨停区(≥9.8%)」131 只含 20cm／30cm 未封板个股，与涨停池 77 只口径不同。<br>
+    ④ 成交额 13,093.82 亿元为沪深两市口径（沪 6,041.22 亿＋深 7,052.60 亿，取自腾讯指数行情成交额）；新浪全A快照成交额合计 13,179.59 亿元（含北交所）。<br>
+    ⑤ 板块指数取自东方财富 push2 clist 行业／概念板块与腾讯板块指数收盘价，两套分类口径不同不可混比；「12 天 7 板」「连板晋级率 37.5%」为财联社口径，不作连续板高度使用。
+  </div>
+
+  <div class="factbox">
+    <h4>资料来源（MLA 格式）</h4>
+    <ul>
+      <li>财联社. “「焦点复盘」双创指数低开高走涨超1.4%，全市场近150股涨逾9%，铜矿股强势爆发.” <i>网易财经</i>, 31 Dec. 2026, www.163.com/dy/article/LFGATR3905198CJN.html.</li>
+      <li>A股收盘点评. “A股收盘点评 2026年12月31日（星期四）.” <i>微信公众号</i>, 31 Dec. 2026（网络安全／铜催化与收评数据转述，原文链接不可访问）.</li>
+      <li>新浪全A快照、腾讯行情 qt.gtimg.cn、腾讯前复权日K web.ifzq.gtimg.cn、东方财富 push2ex 涨停／炸板／跌停池（date=20261231、20261230）与 push2 clist 行业板块，取数时间 2026-12-31 15:00–16:15。</li>
+    </ul>
+  </div>
+
+  <footer>
+    数据来源：新浪财经（全A快照）、腾讯行情（qt.gtimg.cn、web.ifzq.gtimg.cn）、东方财富（push2ex 涨停／炸板／跌停池、push2 clist 板块）及财联社焦点复盘，时点 2026-12-31 收盘后。涨停家数采用「不含ST股」口径（77 家）；涨跌幅分布为全口径（含ST、含北交所 5,586 只）；连续涨/跌天数为日K自算（沪深两市）。通达信、腾讯自选股连接器本会话不可用，已在「事实与判断区分」中标注。<br>
+    以上分析基于公开数据，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var dist = [
+    {name:'跌停区', value:29, c:'#16a34a'},
+    {name:'-9.8~-7%', value:25, c:'#4ade80'},
+    {name:'-7~-5%', value:22, c:'#86efac'},
+    {name:'-5~-2%', value:113, c:'#bbf7d0'},
+    {name:'-2~0%', value:522, c:'#dcfce7'},
+    {name:'平盘', value:117, c:'#9ca3af'},
+    {name:'0~+2%', value:2488, c:'#fee2e2'},
+    {name:'+2~5%', value:1739, c:'#fca5a5'},
+    {name:'+5~7%', value:284, c:'#f87171'},
+    {name:'+7~9.8%', value:116, c:'#ef4444'},
+    {name:'涨停区', value:131, c:'#dc2626'}
+  ];
+  echarts.init(document.getElementById('chartDist')).setOption({
+    tooltip:{trigger:'axis', axisPointer:{type:'shadow'}},
+    grid:{left:52,right:16,top:16,bottom:64},
+    xAxis:{type:'category', data:dist.map(function(d){return d.name;}), axisLabel:{interval:0,rotate:38,fontSize:11}},
+    yAxis:{type:'value', name:'家数'},
+    series:[{
+      type:'bar',
+      data:dist.map(function(d){return {value:d.value, itemStyle:{color:d.c}};}),
+      barMaxWidth:34,
+      label:{show:true,position:'top',fontSize:10,color:'#6b7280'}
+    }]
+  });
+
+  echarts.init(document.getElementById('chartBreadth')).setOption({
+    tooltip:{trigger:'item', formatter:'{b}: {c} 家 ({d}%)'},
+    legend:{bottom:0, textStyle:{fontSize:12}},
+    series:[{
+      type:'pie', radius:['42%','68%'], center:['50%','44%'],
+      label:{formatter:'{b}\n{d}%',fontSize:12},
+      data:[
+        {name:'上涨', value:4758, itemStyle:{color:'#dc2626'}},
+        {name:'下跌', value:711, itemStyle:{color:'#16a34a'}},
+        {name:'平盘', value:117, itemStyle:{color:'#9ca3af'}}
+      ]
+    }]
+  });
+})();
+</script>
+</body>
+</html>
