@@ -57,3 +57,4 @@
 - 2026-12-31 09:50 早盘卖出后账面：成交 2 笔、合计回款 48,613.08 元、实现盈亏 +90.53 元；cash=49,690.02、positions=0只、市值 0.00、equity=49,690.02、净值 0.9938；stats: trades=4/wins=1/losses=3/realized_pnl=-309.98/peak_equity=50009.6/max_drawdown_pct=0.64。
 
 - 2026-12-31 日终 空仓，cash=49,690.02，positions=0只，市值0.00，equity=49,690.02，净值0.9938；无持仓，持有天数不递增；stats: trades=4/wins=1/losses=3/realized_pnl=−309.98/peak_equity=50,009.60/max_drawdown_pct=4.24（按 nav_history 收盘峰值口径恢复 12-30 收盘回撤，覆盖 09:50 清仓时的 0.64）；closed=false，月度报告待2027-01-15生成。注：T003 天融信 09:50 卖出价 11.20（+1.52%）后当日 09:55 封涨停收 11.47（+9.97%），属规则卖点下的客观错过，不回溯、不改交易记录；该股按 v1.19 龙头铁律于盘后重新认定入池（见 candidates_pool.md）。仅按收盘价更新净值与统计，不新增/删除交易记录、不做买卖判断。数据源：ledger.json、本日志 09:50 行、腾讯 qt.gtimg.cn 2026-12-31 收盘行情。
+- 2027-01-01 休市，跳过（元旦法定节假日；腾讯 qt.gtimg.cn 最新行情时间戳 20261231161427/161448，无 2027-01-01 行情；账本 closed=false、positions=[]、cash=49,690.02，未修改 ledger.json）
